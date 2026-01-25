@@ -1,10 +1,10 @@
 ---
-name: youtube-clipper
+name: video-clipper
 description: >
-  YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别），
+  视频智能剪辑工具。支持 YouTube 链接与本地 mp4/mp3 文件，AI 分析生成精细章节（几分钟级别），
   用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。
-  使用场景：当用户需要剪辑 YouTube 视频、生成短视频片段、制作双语字幕版本时。
-  关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video
+  使用场景：当用户需要剪辑 YouTube 或本地视频/音频、生成短视频片段、制作双语字幕版本时。
+  关键词：视频剪辑、YouTube、本地文件、字幕翻译、双语字幕、视频下载、clip video
 allowed-tools:
   - Read
   - Write
@@ -14,13 +14,13 @@ allowed-tools:
 model: claude-sonnet-4-5-20250514
 ---
 
-# YouTube 视频智能剪辑工具
+# Video 视频智能剪辑工具
 
-> **Installation**: If you're installing this skill from GitHub, please refer to [README.md](README.md#installation) for installation instructions. The recommended method is `npx skills add https://github.com/op7418/Youtube-clipper-skill`.
+> **Installation**: If you're installing this skill from GitHub, please refer to [README.md](README.md#installation) for installation instructions. The recommended method is `npx skills add https://github.com/op7418/video-clipper-skill`.
 
 ## 工作流程
 
-你将按照以下 6 个阶段执行 YouTube 视频剪辑任务：
+你将按照以下 6 个阶段执行视频剪辑任务：
 
 ### 阶段 1: 环境检测
 
@@ -64,22 +64,23 @@ model: claude-sonnet-4-5-20250514
 
 ---
 
-### 阶段 2: 下载视频
+### 阶段 2: 视频输入
 
-**目标**: 下载 YouTube 视频和英文字幕
+**目标**: 下载 YouTube 视频或加载本地媒体文件
 
-1. 询问用户 YouTube URL
+1. 询问用户 YouTube URL 或本地文件路径（mp4/mp3）
 
 2. 调用 download_video.py 脚本
    ```bash
-   cd ~/.claude/skills/youtube-clipper
+   cd ~/.claude/skills/video-clipper
    python3 scripts/download_video.py <youtube_url>
+   python3 scripts/download_video.py <local_media_path> [subtitle_path]
    ```
 
 3. 脚本会：
-   - 下载视频（最高 1080p，mp4 格式）
-   - 下载英文字幕（VTT 格式，自动字幕作为备选）
-   - 输出文件路径和视频信息
+   - YouTube：下载视频（最高 1080p，mp4 格式）与英文字幕
+   - 本地：读取 mp4/mp3 文件，可选字幕（VTT/SRT）
+   - 输出文件路径和媒体信息
 
 4. 向用户展示：
    - 视频标题
@@ -88,8 +89,8 @@ model: claude-sonnet-4-5-20250514
    - 下载路径
 
 **输出**:
-- 视频文件: `<id>.mp4`（使用视频 ID 命名，避免特殊字符问题）
-- 字幕文件: `<id>.en.vtt`
+- 视频文件: `<id>.mp4`（YouTube：使用视频 ID 命名）
+- 字幕文件: `<id>.en.vtt`（YouTube）
 
 ---
 
@@ -241,7 +242,7 @@ python3 scripts/generate_summary.py <chapter_info>
 
 1. 创建输出目录
    ```
-   ./youtube-clips/<日期时间>/
+   ./video-clips/<日期时间>/
    ```
    输出目录位于当前工作目录下
 
@@ -262,7 +263,7 @@ python3 scripts/generate_summary.py <chapter_info>
    ```
    ✨ 处理完成！
 
-   📁 输出目录: ./youtube-clips/20260121_143022/
+   📁 输出目录: ./video-clips/20260121_143022/
 
    文件列表:
      🎬 AGI_指数曲线_双语硬字幕.mp4 (14 MB)
@@ -270,7 +271,7 @@ python3 scripts/generate_summary.py <chapter_info>
      📝 AGI_指数曲线_总结.md (3.2 KB)
 
    快速预览:
-   open ./youtube-clips/20260121_143022/AGI_指数曲线_双语硬字幕.mp4
+   open ./video-clips/20260121_143022/AGI_指数曲线_双语硬字幕.mp4
    ```
 
 4. 询问是否继续剪辑其他章节

@@ -1,6 +1,6 @@
-# YouTube Clipper Skill
+# Video Clipper Skill
 
-> Claude Code 的 AI 智能视频剪辑工具。下载视频、生成语义章节、剪辑片段、翻译双语字幕并烧录字幕到视频。
+> Claude Code 的 AI 智能视频剪辑工具。支持 YouTube 链接与本地 mp4/mp3 文件，生成语义章节、剪辑片段、翻译双语字幕并烧录字幕到视频。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
@@ -15,6 +15,7 @@
 
 - **AI 语义分析** - 通过理解视频内容生成精细章节（每个 2-5 分钟），而非机械按时间切分
 - **精确剪辑** - 使用 FFmpeg 以帧精度提取视频片段
+- **本地文件支持** - 支持本地 mp4/mp3 文件处理（可选字幕输入）
 - **双语字幕** - 批量翻译字幕为中英双语，减少 95% 的 API 调用
 - **字幕烧录** - 将双语字幕硬编码到视频中，支持自定义样式
 - **内容总结** - 自动生成适合社交媒体的文案（小红书、抖音、微信公众号）
@@ -26,21 +27,21 @@
 ### 方式 1: npx skills（推荐）
 
 ```bash
-npx skills add https://github.com/op7418/Youtube-clipper-skill
+npx skills add https://github.com/op7418/video-clipper-skill
 ```
 
-该命令会自动将 skill 安装到 `~/.claude/skills/youtube-clipper/` 目录。
+该命令会自动将 skill 安装到 `~/.claude/skills/video-clipper/` 目录。
 
 ### 方式 2: 手动安装
 
 ```bash
-git clone https://github.com/op7418/Youtube-clipper-skill.git
-cd Youtube-clipper-skill
-bash install_as_skill.sh
+git clone https://github.com/op7418/video-clipper-skill.git
+cd video-clipper-skill
+bash install_as_skill.sh -y
 ```
 
 安装脚本会：
-- 复制文件到 `~/.claude/skills/youtube-clipper/`
+- 复制文件到 `~/.claude/skills/video-clipper/`
 - 安装 Python 依赖（yt-dlp、pysrt、python-dotenv）
 - 检查系统依赖（Python、yt-dlp、FFmpeg）
 - 创建 `.env` 配置文件
@@ -88,33 +89,40 @@ ffmpeg -filters 2>&1 | grep subtitles
 
 ### 在 Claude Code 中使用
 
-只需告诉 Claude 剪辑一个 YouTube 视频：
+只需告诉 Claude 剪辑一个视频：
 
 ```
-Clip this YouTube video: https://youtube.com/watch?v=VIDEO_ID
+Clip this video: https://youtube.com/watch?v=VIDEO_ID
 ```
 
 或者
 
 ```
-剪辑这个 YouTube 视频：https://youtube.com/watch?v=VIDEO_ID
+剪辑这个视频：https://youtube.com/watch?v=VIDEO_ID
+```
+
+也可以使用本地文件：
+
+```
+剪辑这个视频：/path/to/video.mp4
+剪辑这个音频：/path/to/audio.mp3
 ```
 
 ### 工作流程
 
 1. **环境检测** - 验证 yt-dlp、FFmpeg 和 Python 依赖
-2. **视频下载** - 下载视频（最高 1080p）和英文字幕
+2. **视频输入** - 从 YouTube 下载或使用本地 mp4/mp3
 3. **AI 章节分析** - Claude 分析字幕生成语义章节（每个 2-5 分钟）
 4. **用户选择** - 选择要剪辑的章节和处理选项
 5. **处理** - 剪辑视频、翻译字幕、烧录字幕（如果需要）
-6. **输出** - 组织文件到 `./youtube-clips/<时间戳>/`
+6. **输出** - 组织文件到 `./video-clips/<时间戳>/`
 
 ### 输出文件
 
 每个剪辑的章节包含：
 
 ```
-./youtube-clips/20260122_143022/
+./video-clips/20260122_143022/
 └── 章节标题/
     ├── 章节标题_clip.mp4              # 原始剪辑（无字幕）
     ├── 章节标题_with_subtitles.mp4   # 带烧录字幕的视频
@@ -126,7 +134,7 @@ Clip this YouTube video: https://youtube.com/watch?v=VIDEO_ID
 
 ## 配置
 
-本 skill 使用环境变量进行自定义配置。编辑 `~/.claude/skills/youtube-clipper/.env`：
+本 skill 使用环境变量进行自定义配置。编辑 `~/.claude/skills/video-clipper/.env`：
 
 ### 主要设置
 
@@ -178,6 +186,16 @@ TARGET_CHAPTER_DURATION=180
 **输入**：
 ```
 剪辑这个讲座视频并创建双语字幕：https://youtube.com/watch?v=LECTURE_ID
+
+### 示例 3：剪辑本地 mp4 并附带字幕
+
+**输入**：
+```
+剪辑这个视频：/path/to/interview.mp4
+```
+
+**字幕**：
+- 可提供 `/path/to/interview.vtt` 或 `/path/to/interview.srt`
 ```
 
 **选项**：
@@ -290,7 +308,7 @@ YT_DLP_PROXY=socks5://proxy-server:port
 ## 贡献
 
 欢迎贡献！请：
-- 通过 [GitHub Issues](https://github.com/op7418/Youtube-clipper-skill/issues) 报告 Bug
+- 通过 [GitHub Issues](https://github.com/op7418/video-clipper-skill/issues) 报告 Bug
 - 提交功能请求
 - 为改进提交 Pull Request
 

@@ -1,6 +1,6 @@
-# YouTube Clipper Skill
+# Video Clipper Skill
 
-> AI-powered YouTube video clipper for Claude Code. Download videos, generate semantic chapters, clip segments, translate subtitles to bilingual format, and burn subtitles into videos.
+> AI-powered video clipper for Claude Code. Supports YouTube URLs and local mp4/mp3 files, generates semantic chapters, clips segments, translates bilingual subtitles, and burns subtitles into videos.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
@@ -15,6 +15,7 @@ English | [简体中文](README.zh-CN.md)
 
 - **AI Semantic Analysis** - Generate fine-grained chapters (2-5 minutes each) by understanding video content, not just mechanical time splitting
 - **Precise Clipping** - Use FFmpeg to extract video segments with frame-accurate timing
+- **Local Media Support** - Process local mp4/mp3 files with optional subtitle input
 - **Bilingual Subtitles** - Batch translate subtitles to Chinese/English with 95% API call reduction
 - **Subtitle Burning** - Hardcode bilingual subtitles into videos with customizable styling
 - **Content Summarization** - Auto-generate social media content (Xiaohongshu, Douyin, WeChat)
@@ -26,21 +27,21 @@ English | [简体中文](README.zh-CN.md)
 ### Option 1: npx skills (Recommended)
 
 ```bash
-npx skills add https://github.com/op7418/Youtube-clipper-skill
+npx skills add https://github.com/op7418/video-clipper-skill
 ```
 
-This command will automatically install the skill to `~/.claude/skills/youtube-clipper/`.
+This command will automatically install the skill to `~/.claude/skills/video-clipper/`.
 
 ### Option 2: Manual Installation
 
 ```bash
-git clone https://github.com/op7418/Youtube-clipper-skill.git
-cd Youtube-clipper-skill
-bash install_as_skill.sh
+git clone https://github.com/op7418/video-clipper-skill.git
+cd video-clipper-skill
+bash install_as_skill.sh -y
 ```
 
 The install script will:
-- Copy files to `~/.claude/skills/youtube-clipper/`
+- Copy files to `~/.claude/skills/video-clipper/`
 - Install Python dependencies (yt-dlp, pysrt, python-dotenv)
 - Check system dependencies (Python, yt-dlp, FFmpeg)
 - Create `.env` configuration file
@@ -88,33 +89,40 @@ ffmpeg -filters 2>&1 | grep subtitles
 
 ### In Claude Code
 
-Simply tell Claude to clip a YouTube video:
+Simply tell Claude to clip a video:
 
 ```
-Clip this YouTube video: https://youtube.com/watch?v=VIDEO_ID
+Clip this video: https://youtube.com/watch?v=VIDEO_ID
 ```
 
 or
 
 ```
-剪辑这个 YouTube 视频：https://youtube.com/watch?v=VIDEO_ID
+剪辑这个视频：https://youtube.com/watch?v=VIDEO_ID
+```
+
+You can also use a local file:
+
+```
+Clip this video: /path/to/video.mp4
+Clip this audio: /path/to/audio.mp3
 ```
 
 ### Workflow
 
 1. **Environment Check** - Verifies yt-dlp, FFmpeg, and Python dependencies
-2. **Video Download** - Downloads video (up to 1080p) and English subtitles
+2. **Video Input** - Download from YouTube or use local mp4/mp3
 3. **AI Chapter Analysis** - Claude analyzes subtitles to generate semantic chapters (2-5 min each)
 4. **User Selection** - Choose which chapters to clip and processing options
 5. **Processing** - Clips video, translates subtitles, burns subtitles (if requested)
-6. **Output** - Organized files in `./youtube-clips/<timestamp>/`
+6. **Output** - Organized files in `./video-clips/<timestamp>/`
 
 ### Output Files
 
 For each clipped chapter:
 
 ```
-./youtube-clips/20260122_143022/
+./video-clips/20260122_143022/
 └── Chapter_Title/
     ├── Chapter_Title_clip.mp4              # Original clip (no subtitles)
     ├── Chapter_Title_with_subtitles.mp4    # With burned subtitles
@@ -126,7 +134,7 @@ For each clipped chapter:
 
 ## Configuration
 
-The skill uses environment variables for customization. Edit `~/.claude/skills/youtube-clipper/.env`:
+The skill uses environment variables for customization. Edit `~/.claude/skills/video-clipper/.env`:
 
 ### Key Settings
 
@@ -135,7 +143,7 @@ The skill uses environment variables for customization. Edit `~/.claude/skills/y
 FFMPEG_PATH=
 
 # Output directory (default: current working directory)
-OUTPUT_DIR=./youtube-clips
+OUTPUT_DIR=./video-clips
 
 # Video quality limit (720, 1080, 1440, 2160)
 MAX_VIDEO_HEIGHT=1080
@@ -178,6 +186,16 @@ Clip this video: https://youtube.com/watch?v=Ckt1cj0xjRM
 **Input**:
 ```
 Clip this lecture video and create bilingual subtitles: https://youtube.com/watch?v=LECTURE_ID
+
+### Example 3: Clip a local mp4 with subtitles
+
+**Input**:
+```
+Clip this video: /path/to/interview.mp4
+```
+
+**Subtitle**:
+- Provide `/path/to/interview.vtt` or `/path/to/interview.srt` when available
 ```
 
 **Options**:
@@ -290,7 +308,7 @@ YT_DLP_PROXY=socks5://proxy-server:port
 ## Contributing
 
 Contributions are welcome! Please:
-- Report bugs via [GitHub Issues](https://github.com/op7418/Youtube-clipper-skill/issues)
+- Report bugs via [GitHub Issues](https://github.com/op7418/video-clipper-skill/issues)
 - Submit feature requests
 - Open pull requests for improvements
 

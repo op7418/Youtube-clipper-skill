@@ -1,30 +1,65 @@
 #!/usr/bin/env python3
 """
-下载 YouTube 视频和字幕
+下载 YouTube 视频或处理本地媒体文件
 使用 yt-dlp 下载视频（最高 1080p）和英文字幕
 """
 
 import sys
 import json
+import importlib
 from pathlib import Path
-
-try:
-    import yt_dlp
-except ImportError:
-    print("❌ Error: yt-dlp not installed")
-    print("Please install: pip install yt-dlp")
-    sys.exit(1)
+from typing import Optional, Union
 
 from utils import (
     validate_url,
-    sanitize_filename,
     format_file_size,
     get_video_duration_display,
-    ensure_directory
+    ensure_directory,
+    get_media_duration_seconds
 )
 
 
-def download_video(url: str, output_dir: str = None) -> dict:
+def _prepare_local_media(media_path: Union[str, Path], subtitle_path: Optional[Union[str, Path]] = None) -> dict:
+    media_path_obj = Path(media_path).expanduser()
+    if not media_path_obj.exists() or not media_path_obj.is_file():
+        raise FileNotFoundError(f"Local media file not found: {media_path_obj}")
+
+    media_ext = media_path_obj.suffix.lower()
+    if media_ext not in {'.mp4', '.mp3'}:
+        raise ValueError("Only mp4/mp3 local files are supported")
+
+    subtitle_file = None
+    if subtitle_path:
+        subtitle_file = Path(subtitle_path).expanduser()
+        if not subtitle_file.exists():
+            raise FileNotFoundError(f"Subtitle file not found: {subtitle_file}")
+        if subtitle_file.suffix.lower() not in {'.vtt', '.srt'}:
+            raise ValueError("Subtitle file must be .vtt or .srt")
+
+    duration = get_media_duration_seconds(media_path_obj)
+    file_size = media_path_obj.stat().st_size
+    title = media_path_obj.stem
+
+    print(f"🎬 本地文件已加载: {media_path_obj.name}")
+    print(f"   时长: {get_video_duration_display(duration)}")
+    print(f"   大小: {format_file_size(file_size)}")
+
+    if subtitle_file:
+        print(f"✅ 字幕文件: {subtitle_file.name}")
+    else:
+        print("⚠️  未提供字幕文件")
+
+    return {
+        'video_path': str(media_path_obj),
+        'subtitle_path': str(subtitle_file) if subtitle_file else None,
+        'title': title,
+        'duration': duration,
+        'file_size': file_size,
+        'video_id': media_path_obj.stem
+    }
+
+
+def download_video(url: str, output_dir: Optional[Union[str, Path]] = None, subtitle_path: Optional[Union[str, Path]] = None) -> dict:
     """
     下载 YouTube 视频和字幕
 
@@ -45,21 +80,30 @@ def download_video(url: str, output_dir: str = None) -> dict:
         ValueError: 无效的 URL
         Exception: 下载失败
     """
-    # 验证 URL
+    if Path(url).expanduser().exists():
+        return _prepare_local_media(url, subtitle_path)
+
     if not validate_url(url):
         raise ValueError(f"Invalid YouTube URL: {url}")
 
+    try:
+        yt_dlp = importlib.import_module("yt_dlp")
+    except ModuleNotFoundError:
+        print("❌ Error: yt-dlp not installed")
+        print("Please install: pip install yt-dlp")
+        sys.exit(1)
+
     # 设置输出目录
     if output_dir is None:
-        output_dir = Path.cwd()
+        output_dir_path = Path.cwd()
     else:
-        output_dir = Path(output_dir)
+        output_dir_path = Path(output_dir)
 
-    output_dir = ensure_directory(output_dir)
+    output_dir_path = ensure_directory(output_dir_path)
 
     print(f"🎬 开始下载视频...")
     print(f"   URL: {url}")
-    print(f"   输出目录: {output_dir}")
+    print(f"   输出目录: {output_dir_path}")
 
     # 配置 yt-dlp 选项
     ydl_opts = {
@@ -67,7 +111,7 @@ def download_video(url: str, output_dir: str = None) -> dict:
         'format': 'bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best',
 
         # 输出模板：包含视频 ID（避免特殊字符问题）
-        'outtmpl': str(output_dir / '%(id)s.%(ext)s'),
+        'outtmpl': str(output_dir_path / '%(id)s.%(ext)s'),
 
         # 下载字幕
         'writesubtitles': True,
@@ -185,16 +229,26 @@ def main():
     """命令行入口"""
     if len(sys.argv) < 2:
         print("Usage: python download_video.py <youtube_url> [output_dir]")
+        print("   or: python download_video.py <local_media_path> [subtitle_path]")
         print("\nExample:")
         print("  python download_video.py https://youtube.com/watch?v=Ckt1cj0xjRM")
         print("  python download_video.py https://youtube.com/watch?v=Ckt1cj0xjRM ~/Downloads")
+        print("  python download_video.py /path/to/video.mp4 /path/to/subtitles.vtt")
+        print("  python download_video.py /path/to/audio.mp3 /path/to/subtitles.srt")
         sys.exit(1)
 
-    url = sys.argv[1]
-    output_dir = sys.argv[2] if len(sys.argv) > 2 else None
+    source = sys.argv[1]
+    arg2 = sys.argv[2] if len(sys.argv) > 2 else None
 
     try:
-        result = download_video(url, output_dir)
+        if Path(source).expanduser().exists():
+            subtitle_path = None
+            if arg2 and Path(arg2).expanduser().exists():
+                if Path(arg2).suffix.lower() in {'.vtt', '.srt'}:
+                    subtitle_path = arg2
+            result = download_video(source, subtitle_path=subtitle_path)
+        else:
+            result = download_video(source, output_dir=arg2)
 
         # 输出 JSON 结果（供其他脚本使用）
         print("\n" + "="*60)
