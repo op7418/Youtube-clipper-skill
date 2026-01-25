@@ -6,6 +6,9 @@
 
 import re
 import os
+import shutil
+import subprocess
+from typing import Optional, Union
 from pathlib import Path
 from datetime import datetime
 
@@ -128,22 +131,22 @@ def sanitize_filename(filename: str, max_length: int = 100) -> str:
     return filename
 
 
-def create_output_dir(base_dir: str = None) -> Path:
+def create_output_dir(base_dir: Optional[Union[str, Path]] = None) -> Path:
     """
     创建输出目录（带时间戳）
 
     Args:
-        base_dir: 基础目录，默认为当前工作目录下的 youtube-clips
+        base_dir: 基础目录，默认为当前工作目录下的 video-clips
 
     Returns:
         Path: 输出目录路径
 
     Examples:
         >>> create_output_dir()
-        PosixPath('/path/to/current/dir/youtube-clips/20260121_143022')
+        PosixPath('/path/to/current/dir/video-clips/20260121_143022')
     """
     if base_dir is None:
-        base_dir = Path.cwd() / "youtube-clips"
+        base_dir = Path.cwd() / "video-clips"
     else:
         base_dir = Path(base_dir)
 
@@ -157,7 +160,7 @@ def create_output_dir(base_dir: str = None) -> Path:
     return output_dir
 
 
-def format_file_size(size_bytes: int) -> str:
+def format_file_size(size_bytes: float) -> str:
     """
     格式化文件大小为人类可读格式
 
@@ -180,6 +183,31 @@ def format_file_size(size_bytes: int) -> str:
             return f"{size_bytes:.1f} {unit}"
         size_bytes /= 1024.0
     return f"{size_bytes:.1f} PB"
+
+
+def get_media_duration_seconds(file_path: Union[str, Path]) -> float:
+    file_path = Path(file_path)
+    ffprobe_path = shutil.which('ffprobe')
+    if not ffprobe_path or not file_path.exists():
+        return 0.0
+    try:
+        result = subprocess.run(
+            [
+                ffprobe_path,
+                '-v', 'error',
+                '-show_entries', 'format=duration',
+                '-of', 'default=noprint_wrappers=1:nokey=1',
+                str(file_path)
+            ],
+            capture_output=True,
+            text=True
+        )
+        if result.returncode != 0:
+            return 0.0
+        duration_str = result.stdout.strip()
+        return float(duration_str) if duration_str else 0.0
+    except Exception:
+        return 0.0
 
 
 def parse_time_range(time_range: str) -> tuple:

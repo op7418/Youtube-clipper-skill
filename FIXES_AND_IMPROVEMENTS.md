@@ -102,7 +102,7 @@ Anthropic's Amodei on AI： Power and Risk [Ckt1cj0xjRM].mp4
 "我觉得输出结果需要放到当前打开的文件夹里面"
 
 **原因**:
-测试脚本使用了临时目录，而 `utils.py` 中的 `create_output_dir()` 默认使用 `~/Videos/youtube-clips`
+测试脚本使用了临时目录，而 `utils.py` 中的 `create_output_dir()` 默认使用 `~/Videos/video-clips`
 
 **修复**:
 
@@ -110,15 +110,15 @@ Anthropic's Amodei on AI： Power and Risk [Ckt1cj0xjRM].mp4
 ```python
 # 修复前
 if base_dir is None:
-    base_dir = Path.home() / "Videos" / "youtube-clips"
+    base_dir = Path.home() / "Videos" / "video-clips"
 
 # 修复后
 if base_dir is None:
-    base_dir = Path.cwd() / "youtube-clips"
+    base_dir = Path.cwd() / "video-clips"
 ```
 
 2. **SKILL.md 文档更新**:
-- 阶段 6 输出目录说明: `~/Videos/youtube-clips/` → `./youtube-clips/`
+- 阶段 6 输出目录说明: `~/Videos/video-clips/` → `./video-clips/`
 - 示例输出路径更新
 - 添加说明：输出目录位于当前工作目录下
 

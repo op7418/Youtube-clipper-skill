@@ -7,8 +7,9 @@
 import sys
 import re
 import json
+import pysrt
 from pathlib import Path
-from typing import List, Dict
+from typing import List, Dict, Union
 
 from utils import (
     time_to_seconds,
@@ -17,33 +18,55 @@ from utils import (
 )
 
 
-def parse_vtt(vtt_path: str) -> List[Dict]:
+def parse_srt(srt_path: Union[str, Path]) -> List[Dict]:
+    """
+    解析 SRT 字幕文件 using pysrt
+    """
+    srt_path_obj = Path(srt_path)
+    if not srt_path_obj.exists():
+        raise FileNotFoundError(f"Subtitle file not found: {srt_path_obj}")
+
+    print(f"📊 解析 SRT 字幕文件: {srt_path_obj.name}")
+    
+    subs = pysrt.open(str(srt_path_obj))
+    subtitles = []
+    
+    for sub in subs:
+        start = sub.start.ordinal / 1000.0
+        end = sub.end.ordinal / 1000.0
+        text = sub.text.replace('\n', ' ').strip()
+        
+        if text:
+            subtitles.append({
+                'start': start,
+                'end': end,
+                'text': text
+            })
+            
+    print(f"   找到 {len(subtitles)} 条字幕")
+    return subtitles
+
+
+def parse_vtt(vtt_path: Union[str, Path]) -> List[Dict]:
     """
     解析 VTT 字幕文件
-
+    
     Args:
         vtt_path: VTT 文件路径
-
+    
     Returns:
         List[Dict]: 字幕列表，每项包含 {start, end, text}
-
-    Example:
-        [
-            {'start': 0.0, 'end': 3.5, 'text': 'Hello world'},
-            {'start': 3.5, 'end': 7.2, 'text': 'This is a test'},
-            ...
-        ]
     """
-    vtt_path = Path(vtt_path)
+    vtt_path_obj = Path(vtt_path)
 
-    if not vtt_path.exists():
-        raise FileNotFoundError(f"Subtitle file not found: {vtt_path}")
+    if not vtt_path_obj.exists():
+        raise FileNotFoundError(f"Subtitle file not found: {vtt_path_obj}")
 
-    print(f"📊 解析字幕文件: {vtt_path.name}")
+    print(f"📊 解析字幕文件: {vtt_path_obj.name}")
 
     subtitles = []
 
-    with open(vtt_path, 'r', encoding='utf-8') as f:
+    with open(vtt_path_obj, 'r', encoding='utf-8') as f:
         content = f.read()
 
     # 移除 WEBVTT 头部和样式信息
@@ -101,7 +124,7 @@ def parse_vtt(vtt_path: str) -> List[Dict]:
                     'text': text
                 })
 
-        except Exception as e:
+        except Exception:
             # 跳过无法解析的字幕块
             continue
 
@@ -112,6 +135,25 @@ def parse_vtt(vtt_path: str) -> List[Dict]:
         print(f"   总时长: {get_video_duration_display(total_duration)}")
 
     return subtitles
+
+
+def parse_subtitle(file_path: Union[str, Path]) -> List[Dict]:
+    """
+    根据文件扩展名解析字幕文件 (支持 .vtt 和 .srt)
+    """
+    path_obj = Path(file_path)
+    if not path_obj.exists():
+        raise FileNotFoundError(f"Subtitle file not found: {path_obj}")
+
+    ext = path_obj.suffix.lower()
+    if ext == '.srt':
+        return parse_srt(path_obj)
+    elif ext == '.vtt':
+        return parse_vtt(path_obj)
+    else:
+        # 尝试自动检测或默认使用 VTT 解析器（如果内容像 VTT）
+        # 这里简单报错，或者可以尝试读取头几行判断
+        raise ValueError(f"Unsupported subtitle format: {ext}")
 
 
 def prepare_analysis_data(subtitles: List[Dict], target_chapter_duration: int = 180) -> Dict:
@@ -163,7 +205,7 @@ def prepare_analysis_data(subtitles: List[Dict], target_chapter_duration: int = 
     }
 
 
-def save_analysis_data(data: Dict, output_path: str):
+def save_analysis_data(data: Dict, output_path: Union[str, Path]):
     """
     保存分析数据到 JSON 文件
 
@@ -185,25 +227,25 @@ def save_analysis_data(data: Dict, output_path: str):
 
 def main():
     """命令行入口"""
-    if len(sys.argv) < 2:
-        print("Usage: python analyze_subtitles.py <vtt_file> [target_duration] [output_json]")
+    if len(sys.argv) < 2 or sys.argv[1] in ['-h', '--help']:
+        print("Usage: python analyze_subtitles.py <subtitle_file> [target_duration] [output_json]")
         print("\nArguments:")
-        print("  vtt_file         - VTT 字幕文件路径")
+        print("  subtitle_file    - VTT 或 SRT 字幕文件路径")
         print("  target_duration  - 目标章节时长（秒），默认 180")
         print("  output_json      - 输出 JSON 文件路径（可选）")
         print("\nExample:")
         print("  python analyze_subtitles.py video.en.vtt")
-        print("  python analyze_subtitles.py video.en.vtt 240")
+        print("  python analyze_subtitles.py video.srt 240")
         print("  python analyze_subtitles.py video.en.vtt 240 analysis.json")
-        sys.exit(1)
+        sys.exit(0)
 
-    vtt_file = sys.argv[1]
+    subtitle_file = sys.argv[1]
     target_duration = int(sys.argv[2]) if len(sys.argv) > 2 else 180
     output_json = sys.argv[3] if len(sys.argv) > 3 else None
 
     try:
         # 解析字幕
-        subtitles = parse_vtt(vtt_file)
+        subtitles = parse_subtitle(subtitle_file)
 
         if not subtitles:
             print("❌ 未找到有效字幕")

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ##############################################################################
-# YouTube Clipper - Claude Code Skill 安装脚本
+# Video Clipper - Claude Code Skill 安装脚本
 #
 # 功能：
 # 1. 自动创建 Skill 目录
@@ -54,20 +54,29 @@ command_exists() {
 
 # 主函数
 main() {
-    print_header "YouTube Clipper - Claude Code Skill 安装"
+    print_header "Video Clipper - Claude Code Skill 安装"
 
     # 1. 确定 Skill 目录
-    SKILL_DIR="$HOME/.claude/skills/youtube-clipper"
+    SKILL_DIR="$HOME/.claude/skills/video-clipper"
     print_info "目标目录: $SKILL_DIR"
+
+    # 是否强制覆盖（支持 -y/--yes 或环境变量 SKILL_FORCE=1）
+    FORCE_OVERWRITE=false
+    if [[ "$1" == "-y" || "$1" == "--yes" || "$SKILL_FORCE" == "1" ]]; then
+        FORCE_OVERWRITE=true
+        print_info "使用非交互模式安装（自动覆盖已存在目录）"
+    fi
 
     # 2. 检查是否已存在
     if [ -d "$SKILL_DIR" ]; then
         print_warning "Skill 目录已存在: $SKILL_DIR"
-        read -p "是否覆盖安装？(y/N) " -n 1 -r
-        echo
-        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-            print_info "安装已取消"
-            exit 0
+        if [ "$FORCE_OVERWRITE" = false ]; then
+            read -p "是否覆盖安装？(y/N) " -n 1 -r
+            echo
+            if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+                print_info "安装已取消"
+                exit 0
+            fi
         fi
         print_info "删除旧版本..."
         rm -rf "$SKILL_DIR"
@@ -86,6 +95,10 @@ main() {
 
     # 复制所有必要文件
     cp -r "$SCRIPT_DIR"/* "$SKILL_DIR/"
+    # 复制隐藏文件（例如 .env.example）
+    if [ -f "$SCRIPT_DIR/.env.example" ]; then
+        cp "$SCRIPT_DIR/.env.example" "$SKILL_DIR/.env.example"
+    fi
 
     # 排除不需要的文件
     if [ -d "$SKILL_DIR/.git" ]; then
@@ -97,8 +110,8 @@ main() {
     if [ -d "$SKILL_DIR/__pycache__" ]; then
         rm -rf "$SKILL_DIR/__pycache__"
     fi
-    if [ -d "$SKILL_DIR/youtube-clips" ]; then
-        rm -rf "$SKILL_DIR/youtube-clips"
+    if [ -d "$SKILL_DIR/video-clips" ]; then
+        rm -rf "$SKILL_DIR/video-clips"
     fi
     if [ -f "$SKILL_DIR/.env" ]; then
         rm "$SKILL_DIR/.env"
@@ -123,18 +136,32 @@ main() {
     fi
     print_success "pip 已安装"
 
-    # 7. 安装 Python 依赖
-    print_info "安装 Python 依赖..."
+    # 7. 使用虚拟环境安装 Python 依赖（避免 PEP 668）
+    print_info "创建并配置 Python 虚拟环境..."
     cd "$SKILL_DIR"
-
-    # 尝试使用 pip3，如果不存在则使用 pip
-    if command_exists pip3; then
-        pip3 install -q yt-dlp pysrt python-dotenv
+    python3 -m venv "$SKILL_DIR/venv"
+    # 激活虚拟环境并安装依赖
+    # shellcheck disable=SC1091
+    source "$SKILL_DIR/venv/bin/activate"
+    python -m pip install -q --upgrade pip
+    python -m pip install -q yt-dlp pysrt python-dotenv
+    # 依赖验证
+    if python - <<'PYCHECK'
+import sys
+try:
+    import yt_dlp, pysrt, dotenv
+    sys.exit(0)
+except Exception as e:
+    print(e)
+    sys.exit(1)
+PYCHECK
+    then
+        print_success "Python 依赖安装完成（venv）：yt-dlp、pysrt、python-dotenv"
     else
-        pip install -q yt-dlp pysrt python-dotenv
+        print_error "Python 依赖验证失败，请检查网络或权限"
+        exit 1
     fi
-
-    print_success "Python 依赖安装完成（yt-dlp、pysrt、python-dotenv）"
+    deactivate
 
     # 8. 检查 yt-dlp
     print_info "检查 yt-dlp..."
@@ -146,7 +173,8 @@ main() {
         print_info "安装方法:"
         print_info "  macOS:  brew install yt-dlp"
         print_info "  Ubuntu: sudo apt-get install yt-dlp"
-        print_info "  或: pip3 install -U yt-dlp"
+        print_info "  或使用虚拟环境中的命令："
+        print_info "    $SKILL_DIR/venv/bin/yt-dlp --version"
     fi
 
     # 9. 检查 FFmpeg（关键：需要 libass 支持）
@@ -160,10 +188,14 @@ main() {
         print_success "ffmpeg-full 已安装（Apple Silicon）"
         FFMPEG_FOUND=true
         LIBASS_SUPPORTED=true
+        print_info "可选：将 ffmpeg-full 加入 PATH："
+        print_info "  echo 'export PATH=\"/opt/homebrew/opt/ffmpeg-full/bin:$PATH\"' >> ~/.zshrc && source ~/.zshrc"
     elif [ -f "/usr/local/opt/ffmpeg-full/bin/ffmpeg" ]; then
         print_success "ffmpeg-full 已安装（Intel Mac）"
         FFMPEG_FOUND=true
         LIBASS_SUPPORTED=true
+        print_info "可选：将 ffmpeg-full 加入 PATH："
+        print_info "  echo 'export PATH=\"/usr/local/opt/ffmpeg-full/bin:$PATH\"' >> ~/.zshrc && source ~/.zshrc"
     elif command_exists ffmpeg; then
         FFMPEG_VERSION=$(ffmpeg -version | head -n 1)
         print_success "FFmpeg 已安装: $FFMPEG_VERSION"
@@ -210,7 +242,7 @@ main() {
     # 11. 完成
     print_header "安装完成！"
 
-    print_success "YouTube Clipper 已成功安装为 Claude Code Skill"
+    print_success "Video Clipper 已成功安装为 Claude Code Skill"
     echo ""
     print_info "安装位置: $SKILL_DIR"
     echo ""
@@ -223,7 +255,7 @@ main() {
 
     print_info "使用方法："
     print_info "  在 Claude Code 中输入："
-    print_info "  \"剪辑这个 YouTube 视频：https://youtube.com/watch?v=VIDEO_ID\""
+    print_info "  \"剪辑这个视频：https://youtube.com/watch?v=VIDEO_ID\""
     echo ""
     print_info "详细文档："
     print_info "  - Skill 使用指南: $SKILL_DIR/SKILL.md"
@@ -238,4 +270,4 @@ main() {
 trap 'print_error "安装过程中发生错误"; exit 1' ERR
 
 # 运行主函数
-main
+main "$@"
