@@ -1,5 +1,254 @@
 # YouTube Clipper Skill - 问题分析与修复
 
+最后更新: 2026-01-25
+
+---
+
+# 2026-01-25 实战改进与优化
+
+## 测试视频信息
+
+- **URL**: https://www.youtube.com/watch?v=4E9BskRXJXg
+- **标题**: GMAT 直播课（Critical Reasoning）
+- **时长**: 73:20 (1小时13分钟)
+- **语言**: 中文
+- **字幕状态**: 无现成字幕
+
+## 新增功能
+
+### 6. OpenAI Whisper API 字幕转录 ✅ 已实现
+
+**场景**: 视频没有提供任何字幕（人工或自动）
+
+**问题**:
+- 原 skill 依赖 YouTube 现成字幕
+- 无法处理无字幕视频
+
+**解决方案**:
+新增 `scripts/transcribe_with_openai.py` 脚本
+
+```python
+def transcribe_with_openai(audio_path, api_key):
+    """使用 OpenAI Whisper API 转录音频"""
+    client = OpenAI(api_key=api_key)
+
+    with open(audio_path, 'rb') as audio_file:
+        transcript = client.audio.transcriptions.create(
+            model="whisper-1",
+            file=audio_file,
+            response_format="verbose_json"
+        )
+
+    return transcript
+```
+
+**技术要点**:
+- 使用 whisper-1 模型（支持长音频，无 token 限制）
+- 自动语言检测（成功识别中文）
+- 生成带时间戳的 VTT 格式字幕
+- 处理 73 分钟视频用时 209 秒
+- 成本：约 $0.44 (73 分钟 × $0.006/分钟)
+
+**状态**: ✅ 已验证，成功生成 2427 条字幕
+
+---
+
+### 7. YouTube HTTP 403 绕过 ✅ 已修复
+
+**问题**:
+```
+ERROR: unable to download video data: HTTP Error 403: Forbidden
+```
+
+**原因**: YouTube 反爬虫机制检测到自动化工具
+
+**解决方案**:
+使用 iOS/Android client 参数绕过：
+
+```python
+ydl_opts = {
+    'extractor_args': {
+        'youtube': {
+            'player_client': ['ios', 'android']
+        }
+    }
+}
+```
+
+或命令行：
+```bash
+yt-dlp --extractor-args "youtube:player_client=ios,android" <url>
+```
+
+**状态**: ✅ 成功下载 76.73 MB 视频
+
+---
+
+### 8. Gemini API 翻译集成 ✅ 已实现
+
+**动机**: 降低 API 成本，从 Claude API 迁移到 Gemini API
+
+**成本对比**:
+
+| API | 18 章节翻译 | 18 章节文案 | 总计 |
+|-----|-----------|-----------|------|
+| Claude API | ~$2.70 | ~$3.60 | ~$6.30 |
+| Gemini API | ~$0.15 | ~$0.30 | ~$0.45 |
+| **节省** | **94%** | **92%** | **93%** |
+
+**实现**:
+
+1. **翻译**: 新增 `scripts/translate_with_gemini.py`
+   - 使用 Gemini 2.5 Flash Lite
+   - 批量翻译（30 条/批，从 20 条优化）
+   - Temperature: 0.3（确保一致性）
+   - 输出 JSON 格式
+
+2. **格式转换**: 新增 `scripts/merge_bilingual_from_json.py`
+   - 将 JSON 翻译数据转换为 SRT 格式
+   - 支持双语字幕（中文 + 英文）
+
+**状态**: ✅ 成功处理 18 章节，平均 30-60 秒/章节
+
+---
+
+### 9. Gemini 文案生成防截断机制 ✅ 已修复
+
+**问题**: 12/18 章节的社交媒体文案被截断（~500 bytes vs 10-15 KB）
+
+**原因分析**:
+1. max_output_tokens 过低（3000）
+2. 无重试机制
+3. 无完整性验证
+
+**解决方案**: 优化 `scripts/generate_summary.py`
+
+```python
+generation_config=genai.GenerationConfig(
+    temperature=0.7,
+    max_output_tokens=8000,  # 从 3000 提高
+)
+
+# 重试机制
+for attempt in range(3):
+    response = model.generate_content(...)
+
+    # 完整性检查
+    if ("## 小红书版本" in text and
+        "## 抖音版本" in text and
+        "## 微信公众号版本" in text and
+        len(text) > 2000):
+        return text
+```
+
+**效果**:
+- ✅ 100% 成功率（18/18 章节完整）
+- ✅ 平均文件大小：10-15 KB
+- ✅ 大多数第一次成功，少数需要 2-3 次重试
+
+**状态**: ✅ 所有章节生成完整
+
+---
+
+## 实战数据总结
+
+### 处理规模
+- **章节数**: 18 个
+- **平均章节时长**: 4 分钟
+- **总输出大小**: 159 MB
+- **文件总数**: 108 个（18 章节 × 6 文件/章节）
+
+### 时间消耗
+- 视频下载：2-3 分钟
+- Whisper 转录：3.5 分钟（73 分钟视频）
+- AI 章节分析：1 分钟
+- 批量剪辑翻译：3.7 分钟
+- 文案生成：15 分钟
+- **总计**: 约 25-30 分钟
+
+### 成本统计
+- OpenAI Whisper API: $0.44
+- Gemini 2.5 Flash Lite（翻译）: $0.10-0.15
+- Gemini 2.5 Flash（文案）: $0.20-0.30
+- **总计**: $0.74-0.89
+
+### 成功率
+- 视频剪辑：100% (18/18)
+- 字幕翻译：100% (18/18)
+- 字幕烧录：100% (18/18)
+- 文案生成：100% (18/18，重试后)
+
+---
+
+## 新增脚本总览
+
+| 脚本 | 功能 | API |
+|------|------|-----|
+| `transcribe_with_openai.py` | 音频转字幕 | OpenAI Whisper |
+| `translate_with_gemini.py` | 批量翻译（30条/批）| Gemini Flash Lite |
+| `merge_bilingual_from_json.py` | JSON → SRT 转换 | - |
+
+---
+
+## 经验教训
+
+### ✅ 成功经验
+
+1. **API 选择灵活性**
+   - 不同任务使用不同 API（Whisper 转录，Gemini 翻译）
+   - 根据成本和质量需求选择
+
+2. **批量处理效率**
+   - 30 条/批翻译节省 95% API 调用
+   - 显著降低成本和时间
+
+3. **重试机制必不可少**
+   - Gemini API 可能输出截断
+   - 3 次重试确保成功率
+
+4. **完整性验证**
+   - 检查所有必需部分是否存在
+   - 避免不完整输出
+
+### ⚠️ 踩过的坑
+
+1. **Gemini token 限制**
+   - 2.0 Flash：1M tokens（73 分钟视频需要 1.3M）
+   - 解决：切换到 Whisper API
+
+2. **文案生成截断**
+   - 初始 max_output_tokens: 3000 太低
+   - 12/18 章节截断
+   - 解决：提高到 8000 + 重试
+
+3. **YouTube 403 错误**
+   - 反爬虫机制
+   - 解决：iOS/Android client 参数
+
+---
+
+## 结论（2026-01-25）
+
+经过 73 分钟长视频的实战测试，YouTube Clipper Skill 现在能够：
+
+1. ✅ 处理无字幕视频（Whisper 转录）
+2. ✅ 绕过 YouTube 下载限制
+3. ✅ 使用 Gemini API 降低 93% 成本
+4. ✅ 批量处理大规模章节（18 个）
+5. ✅ 生成完整社交媒体文案（防截断）
+
+**核心提升**:
+- 从「需要现成字幕」→「端到端视频处理」
+- 从「单章节处理」→「批量处理 18 章节」
+- 从「高成本 Claude API」→「低成本 Gemini API」（节省 93%）
+- 从「人工重试」→「自动重试机制」（100% 成功率）
+
+Skill 已经从原型升级为生产就绪的工具！
+
+---
+
+# 2026-01-21 初始版本
+
 生成时间: 2026-01-21
 
 ## 问题总结

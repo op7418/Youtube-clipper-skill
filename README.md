@@ -128,6 +128,28 @@ For each clipped chapter:
 
 The skill uses environment variables for customization. Edit `~/.claude/skills/youtube-clipper/.env`:
 
+### Required API Keys
+
+For videos without existing subtitles and cost-optimized translation:
+
+```bash
+# OpenAI API Key (for Whisper transcription)
+# Required for videos without existing subtitles
+OPENAI_API_KEY=sk-proj-...
+
+# Gemini API Key (for translation and content generation)
+# Recommended for 93% cost reduction vs Claude API
+GEMINI_API_KEY=AIza...
+```
+
+**Getting API Keys**:
+- OpenAI: https://platform.openai.com/api-keys
+- Gemini: https://aistudio.google.com/app/apikey
+
+**Cost Comparison** (18 chapters):
+- Gemini API: ~$0.45 (Recommended)
+- Claude API: ~$6.30 (Original method, still supported)
+
 ### Key Settings
 
 ```bash
@@ -140,8 +162,8 @@ OUTPUT_DIR=./youtube-clips
 # Video quality limit (720, 1080, 1440, 2160)
 MAX_VIDEO_HEIGHT=1080
 
-# Translation batch size (20-25 recommended)
-TRANSLATION_BATCH_SIZE=20
+# Translation batch size (30 recommended for Gemini, 20 for Claude)
+TRANSLATION_BATCH_SIZE=30
 
 # Target language for translation
 TARGET_LANGUAGE=中文
