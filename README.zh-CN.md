@@ -128,6 +128,28 @@ Clip this YouTube video: https://youtube.com/watch?v=VIDEO_ID
 
 本 skill 使用环境变量进行自定义配置。编辑 `~/.claude/skills/youtube-clipper/.env`：
 
+### 必需的 API 密钥
+
+用于无字幕视频转录和成本优化的翻译：
+
+```bash
+# OpenAI API Key（用于 Whisper 转录）
+# 处理无现成字幕的视频时必需
+OPENAI_API_KEY=sk-proj-...
+
+# Gemini API Key（用于翻译和内容生成）
+# 推荐使用，相比 Claude API 节省 93% 成本
+GEMINI_API_KEY=AIza...
+```
+
+**获取 API 密钥**：
+- OpenAI: https://platform.openai.com/api-keys
+- Gemini: https://aistudio.google.com/app/apikey
+
+**成本对比**（18 章节）：
+- Gemini API: 约 $0.45（推荐）
+- Claude API: 约 $6.30（原方法，仍支持）
+
 ### 主要设置
 
 ```bash
@@ -140,8 +162,8 @@ OUTPUT_DIR=./youtube-clips
 # 视频质量限制（720、1080、1440、2160）
 MAX_VIDEO_HEIGHT=1080
 
-# 翻译批次大小（推荐 20-25）
-TRANSLATION_BATCH_SIZE=20
+# 翻译批次大小（Gemini 推荐 30，Claude 推荐 20）
+TRANSLATION_BATCH_SIZE=30
 
 # 目标翻译语言
 TARGET_LANGUAGE=中文

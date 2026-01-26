@@ -249,6 +249,44 @@ A: 可能的原因：
 - 地区限制（尝试使用代理）
 - 需要登录（使用 `--cookies` 选项）
 
+### Q: 下载失败，提示 "HTTP Error 403: Forbidden"
+
+A: **这是 YouTube 反爬虫机制**，使用 iOS/Android client 参数绕过：
+
+```bash
+yt-dlp --extractor-args "youtube:player_client=ios,android" URL
+```
+
+完整示例（带字幕下载）：
+```bash
+yt-dlp \
+  --extractor-args "youtube:player_client=ios,android" \
+  --write-auto-sub \
+  --sub-langs en \
+  -f "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]" \
+  -o "%(id)s.%(ext)s" \
+  URL
+```
+
+在 Python 代码中：
+```python
+ydl_opts = {
+    'format': 'bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]',
+    'extractor_args': {
+        'youtube': {
+            'player_client': ['ios', 'android']
+        }
+    },
+    'writesubtitles': True,
+    'writeautomaticsub': True,
+}
+```
+
+**为什么有效？**
+- YouTube 对移动端客户端的限制较宽松
+- iOS/Android client 参数模拟移动设备访问
+- 绕过桌面端的反爬虫检测
+
 ### Q: 字幕下载失败
 
 A: 尝试：
