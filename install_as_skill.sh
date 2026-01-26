@@ -129,9 +129,9 @@ main() {
 
     # 尝试使用 pip3，如果不存在则使用 pip
     if command_exists pip3; then
-        pip3 install -q yt-dlp pysrt python-dotenv
+        pip3 install --break-system-packages -q yt-dlp pysrt python-dotenv
     else
-        pip install -q yt-dlp pysrt python-dotenv
+        pip install --break-system-packages -q yt-dlp pysrt python-dotenv
     fi
 
     print_success "Python 依赖安装完成（yt-dlp、pysrt、python-dotenv）"
