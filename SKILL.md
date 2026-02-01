@@ -1,10 +1,10 @@
 ---
 name: youtube-clipper
 description: >
-  YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别），
-  用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。
-  使用场景：当用户需要剪辑 YouTube 视频、生成短视频片段、制作双语字幕版本时。
-  关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video
+  AI-powered YouTube video clipper for Korean-speaking users. Downloads videos and subtitles, generates semantic chapters using AI analysis (2-5 minutes each),
+  automatically clips selected segments, translates subtitles to Korean-English bilingual format, burns subtitles into videos, and generates summaries.
+  Use when users need to clip YouTube videos, create short video segments, or produce bilingual subtitle versions.
+  Keywords: video editing, YouTube, subtitle translation, bilingual subtitles, video download, clip video, 영상편집, 자막번역
 allowed-tools:
   - Read
   - Write
@@ -14,360 +14,360 @@ allowed-tools:
 model: claude-sonnet-4-5-20250514
 ---
 
-# YouTube 视频智能剪辑工具
+# YouTube Video Clipper Skill
 
 > **Installation**: If you're installing this skill from GitHub, please refer to [README.md](README.md#installation) for installation instructions. The recommended method is `npx skills add https://github.com/op7418/Youtube-clipper-skill`.
 
-## 工作流程
+## Workflow
 
-你将按照以下 6 个阶段执行 YouTube 视频剪辑任务：
+You will execute the YouTube video clipping task following these 6 stages:
 
-### 阶段 1: 环境检测
+### Stage 1: Environment Detection
 
-**目标**: 确保所有必需工具和依赖都已安装
+**Goal**: Ensure all required tools and dependencies are installed
 
-1. 检测 yt-dlp 是否可用
+1. Check if yt-dlp is available
    ```bash
    yt-dlp --version
    ```
 
-2. 检测 FFmpeg 版本和 libass 支持
+2. Check FFmpeg version and libass support
    ```bash
-   # 优先检查 ffmpeg-full（macOS）
+   # Prioritize ffmpeg-full (macOS)
    /opt/homebrew/opt/ffmpeg-full/bin/ffmpeg -version
 
-   # 检查标准 FFmpeg
+   # Check standard FFmpeg
    ffmpeg -version
 
-   # 验证 libass 支持（字幕烧录必需）
+   # Verify libass support (required for subtitle burning)
    ffmpeg -filters 2>&1 | grep subtitles
    ```
 
-3. 检测 Python 依赖
+3. Check Python dependencies
    ```bash
    python3 -c "import yt_dlp; print('✅ yt-dlp available')"
    python3 -c "import pysrt; print('✅ pysrt available')"
    ```
 
-**如果环境检测失败**:
-- yt-dlp 未安装: 提示 `brew install yt-dlp` 或 `pip install yt-dlp`
-- FFmpeg 无 libass: 提示安装 ffmpeg-full
+**If environment check fails**:
+- yt-dlp not installed: Suggest `brew install yt-dlp` or `pip install yt-dlp`
+- FFmpeg without libass: Guide to install ffmpeg-full
   ```bash
   brew install ffmpeg-full  # macOS
   ```
-- Python 依赖缺失: 提示 `pip install pysrt python-dotenv`
+- Python dependencies missing: Suggest `pip install pysrt python-dotenv`
 
-**注意**:
-- 标准 Homebrew FFmpeg 不包含 libass，无法烧录字幕
-- ffmpeg-full 路径: `/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg` (Apple Silicon)
-- 必须先通过环境检测才能继续
+**Notes**:
+- Standard Homebrew FFmpeg does not include libass, cannot burn subtitles
+- ffmpeg-full path: `/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg` (Apple Silicon)
+- Must pass environment check before proceeding
 
 ---
 
-### 阶段 2: 下载视频
+### Stage 2: Download Video
 
-**目标**: 下载 YouTube 视频和英文字幕
+**Goal**: Download YouTube video and English subtitles
 
-1. 询问用户 YouTube URL
+1. Ask user for YouTube URL
 
-2. 调用 download_video.py 脚本
+2. Call download_video.py script
    ```bash
    cd ~/.claude/skills/youtube-clipper
    python3 scripts/download_video.py <youtube_url>
    ```
 
-3. 脚本会：
-   - 下载视频（最高 1080p，mp4 格式）
-   - 下载英文字幕（VTT 格式，自动字幕作为备选）
-   - 输出文件路径和视频信息
+3. Script will:
+   - Download video (up to 1080p, mp4 format)
+   - Download English subtitles (VTT format, auto-generated as fallback)
+   - Output file paths and video information
 
-4. 向用户展示：
-   - 视频标题
-   - 视频时长
-   - 文件大小
-   - 下载路径
+4. Display to user:
+   - Video title
+   - Duration
+   - File size
+   - Download path
 
-**输出**:
-- 视频文件: `<id>.mp4`（使用视频 ID 命名，避免特殊字符问题）
-- 字幕文件: `<id>.en.vtt`
+**Output**:
+- Video file: `<id>.mp4` (named with video ID to avoid special character issues)
+- Subtitle file: `<id>.en.vtt`
 
 ---
 
-### 阶段 3: 分析章节（核心差异化功能）
+### Stage 3: Chapter Analysis (Core Differentiator)
 
-**目标**: 使用 Claude AI 分析字幕内容，生成精细章节（2-5 分钟级别）
+**Goal**: Use Claude AI to analyze subtitle content and generate meaningful chapters (2-5 minute granularity)
 
-1. 调用 analyze_subtitles.py 解析 VTT 字幕
+1. Call analyze_subtitles.py to parse VTT subtitles
    ```bash
    python3 scripts/analyze_subtitles.py <subtitle_path>
    ```
 
-2. 脚本会输出结构化字幕数据：
-   - 完整字幕文本（带时间戳）
-   - 总时长
-   - 字幕条数
+2. Script outputs structured subtitle data:
+   - Full subtitle text (with timestamps)
+   - Total duration
+   - Subtitle count
 
-3. **你需要执行 AI 分析**（这是最关键的步骤）：
-   - 阅读完整字幕内容
-   - 理解内容语义和主题转换点
-   - 识别自然的话题切换位置
-   - 生成 2-5 分钟粒度的章节（避免半小时粗粒度切分）
+3. **You need to perform AI analysis** (most critical step):
+   - Read full subtitle content
+   - Understand content semantics and topic transitions
+   - Identify natural topic switching points
+   - Generate 2-5 minute granularity chapters (avoid coarse 30-minute chunks)
 
-4. 为每个章节生成：
-   - **标题**: 精炼的主题概括（10-20 字）
-   - **时间范围**: 起始和结束时间（格式: MM:SS 或 HH:MM:SS）
-   - **核心摘要**: 1-2 句话说明这段讲了什么（50-100 字）
-   - **关键词**: 3-5 个核心概念词
+4. For each chapter, generate:
+   - **Title**: Concise topic summary (10-20 words)
+   - **Time range**: Start and end times (format: MM:SS or HH:MM:SS)
+   - **Core summary**: 1-2 sentences explaining what this segment covers (50-100 words)
+   - **Keywords**: 3-5 core concept terms
 
-5. **章节生成原则**：
-   - 粒度：每个章节 2-5 分钟（避免太短或太长）
-   - 完整性：确保所有视频内容都被覆盖，无遗漏
-   - 有意义：每个章节是一个相对独立的话题
-   - 自然切分：在主题转换点切分，不要机械地按时间切
+5. **Chapter generation principles**:
+   - Granularity: Each chapter 2-5 minutes (not too short or too long)
+   - Completeness: Ensure all video content is covered without gaps
+   - Meaningfulness: Each chapter should be a relatively independent topic
+   - Natural segmentation: Split at topic transitions, not mechanically by time
 
-6. 向用户展示章节列表：
+6. Display chapter list to user in Korean (for Korean-speaking users):
    ```
-   📊 分析完成，生成 X 个章节：
+   📊 분석 완료, X개 챕터 생성:
 
-   1. [00:00 - 03:15] AGI 不是时间点，是指数曲线
-      核心: AI 模型能力每 4-12 月翻倍，工程师已用 Claude 写代码
-      关键词: AGI、指数增长、Claude Code
+   1. [00:00 - 03:15] AGI는 시간점이 아닌 지수 곡선
+      핵심: AI 모델 성능은 4-12개월마다 2배 증가, 엔지니어들은 이미 Claude로 코딩
+      키워드: AGI, exponential growth, Claude Code
 
-   2. [03:15 - 06:30] 中国在 AI 上的差距
-      核心: 芯片禁运卡住中国，DeepSeek benchmark 优化不代表实力
-      关键词: 中国、芯片禁运、DeepSeek
+   2. [03:15 - 06:30] AI 분야에서 한국의 위치
+      핵심: 반도체 제재가 한국에 영향, DeepSeek 벤치마크 최적화가 실력을 대변하지 않음
+      키워드: Korea, chip sanctions, DeepSeek
 
-   ... (所有章节)
+   ... (all chapters)
 
-   ✓ 所有内容已覆盖，无遗漏
+   ✓ 모든 내용 커버됨, 누락 없음
    ```
 
 ---
 
-### 阶段 4: 用户选择
+### Stage 4: User Selection
 
-**目标**: 让用户选择要剪辑的章节和处理选项
+**Goal**: Let user select chapters to clip and processing options
 
-1. 使用 AskUserQuestion 工具让用户选择章节
-   - 提供章节编号供用户选择
-   - 支持多选（可以选择多个章节）
+1. Use AskUserQuestion tool to let user select chapters
+   - Provide chapter numbers for selection
+   - Support multiple selection (can select multiple chapters)
 
-2. 询问处理选项：
-   - 是否生成双语字幕？（英文 + 中文）
-   - 是否烧录字幕到视频？（硬字幕）
-   - 是否生成总结文案？
+2. Ask processing options (in Korean for Korean-speaking users):
+   - 이중 자막을 생성할까요? (Generate bilingual subtitles - English + Korean?)
+   - 영상에 자막을 합성할까요? (Burn subtitles into video as hard subs?)
+   - 요약을 생성할까요? (Generate summary?)
 
-3. 确认用户选择并展示处理计划
+3. Confirm user selection and display processing plan
 
 ---
 
-### 阶段 5: 剪辑处理（核心执行阶段）
+### Stage 5: Clip Processing (Core Execution Stage)
 
-**目标**: 并行执行多个处理任务
+**Goal**: Execute multiple processing tasks in parallel
 
-对于每个用户选择的章节，执行以下步骤：
+For each chapter selected by the user, execute the following steps:
 
-#### 5.1 剪辑视频片段
+#### 5.1 Clip Video Segment
 ```bash
 python3 scripts/clip_video.py <video_path> <start_time> <end_time> <output_path>
 ```
-- 使用 FFmpeg 精确剪辑
-- 保持原始视频质量
-- 输出: `<章节标题>_clip.mp4`
+- Precise clipping with FFmpeg
+- Maintain original video quality
+- Output: `<chapter_title>_clip.mp4`
 
-#### 5.2 提取字幕片段
-- 从完整字幕中过滤出该时间段的字幕
-- 调整时间戳（减去起始时间，从 00:00:00 开始）
-- 转换为 SRT 格式
-- 输出: `<章节标题>_original.srt`
+#### 5.2 Extract Subtitle Segment
+- Filter subtitles from the full subtitle file for this time range
+- Adjust timestamps (subtract start time so it begins at 00:00:00)
+- Convert to SRT format
+- Output: `<chapter_title>_original.srt`
 
-#### 5.3 翻译字幕（如果用户选择）
+#### 5.3 Translate Subtitles (if user selected)
 ```bash
 python3 scripts/translate_subtitles.py <subtitle_path>
 ```
-- **批量翻译优化**: 每批 20 条字幕一起翻译（节省 95% API 调用）
-- 翻译策略：
-  - 保持技术术语的准确性
-  - 口语化表达（适合短视频）
-  - 简洁流畅（避免冗长）
-- 输出: `<章节标题>_translated.srt`
+- **Batch translation optimization**: Translate 20 subtitle entries together (saves 95% API calls)
+- Translation strategy for Korean-speaking users:
+  - Maintain technical term accuracy
+  - Use natural conversational Korean (suitable for short videos)
+  - Keep concise and fluent (avoid verbosity)
+- Output: `<chapter_title>_translated.srt`
 
-#### 5.4 生成双语字幕文件（如果用户选择）
-- 合并英文和中文字幕
-- 格式: SRT 双语（每条字幕包含英文和中文）
-- 样式: 英文在上，中文在下
-- 输出: `<章节标题>_bilingual.srt`
+#### 5.4 Generate Bilingual Subtitle File (if user selected)
+- Merge English and Korean subtitles
+- Format: SRT bilingual (each subtitle entry contains both English and Korean)
+- Style: English on top, Korean below
+- Output: `<chapter_title>_bilingual.srt`
 
-#### 5.5 烧录字幕到视频（如果用户选择）
+#### 5.5 Burn Subtitles into Video (if user selected)
 ```bash
 python3 scripts/burn_subtitles.py <video_path> <subtitle_path> <output_path>
 ```
-- 使用 ffmpeg-full（libass 支持）
-- **使用临时目录解决路径空格问题**（关键！）
-- 字幕样式：
-  - 字体大小: 24
-  - 底部边距: 30
-  - 颜色: 白色文字 + 黑色描边
-- 输出: `<章节标题>_with_subtitles.mp4`
+- Use ffmpeg-full (with libass support)
+- **Use temporary directory to solve path space issues** (critical!)
+- Subtitle style:
+  - Font size: 24
+  - Bottom margin: 30
+  - Color: White text + black outline
+- Output: `<chapter_title>_with_subtitles.mp4`
 
-#### 5.6 生成总结文案（如果用户选择）
+#### 5.6 Generate Summary (if user selected)
 ```bash
 python3 scripts/generate_summary.py <chapter_info>
 ```
-- 基于章节标题、摘要和关键词
-- 生成适合社交媒体的文案
-- 包含: 标题、核心观点、适合平台（小红书、抖音等）
-- 输出: `<章节标题>_summary.md`
+- Generate summary based on chapter title, summary, and keywords
+- Create format suitable for Korean social media platforms (Naver Blog, Instagram, YouTube Community)
+- Include: title, core insights, suitable platforms
+- Output: `<chapter_title>_summary.md`
 
-**进度展示**:
+**Progress display (in Korean for Korean-speaking users)**:
 ```
-🎬 开始处理章节 1/3: AGI 不是时间点，是指数曲线
+🎬 챕터 1/3 처리 시작: AGI는 시간점이 아닌 지수 곡선
 
-1/6 剪辑视频片段... ✅
-2/6 提取字幕片段... ✅
-3/6 翻译字幕为中文... [=====>    ] 50% (26/52)
-4/6 生成双语字幕文件... ✅
-5/6 烧录字幕到视频... ✅
-6/6 生成总结文案... ✅
+1/6 영상 구간 편집... ✅
+2/6 자막 구간 추출... ✅
+3/6 자막을 한국어로 번역... [=====>    ] 50% (26/52)
+4/6 이중 자막 파일 생성... ✅
+5/6 영상에 자막 합성... ✅
+6/6 요약 생성... ✅
 
-✨ 章节 1 处理完成
+✨ 챕터 1 처리 완료
 ```
 
 ---
 
-### 阶段 6: 输出结果
+### Stage 6: Output Results
 
-**目标**: 组织输出文件并展示给用户
+**Goal**: Organize output files and display to user
 
-1. 创建输出目录
+1. Create output directory
    ```
-   ./youtube-clips/<日期时间>/
+   ./youtube-clips/<datetime>/
    ```
-   输出目录位于当前工作目录下
+   Output directory is located in the current working directory
 
-2. 组织文件结构：
+2. Organize file structure:
    ```
-   <章节标题>/
-   ├── <章节标题>_clip.mp4              # 原始剪辑（无字幕）
-   ├── <章节标题>_with_subtitles.mp4   # 烧录字幕版本
-   ├── <章节标题>_bilingual.srt        # 双语字幕文件
-   └── <章节标题>_summary.md           # 总结文案
-   ```
-
-3. 向用户展示：
-   - 输出目录路径
-   - 文件列表（带文件大小）
-   - 快速预览命令
-
-   ```
-   ✨ 处理完成！
-
-   📁 输出目录: ./youtube-clips/20260121_143022/
-
-   文件列表:
-     🎬 AGI_指数曲线_双语硬字幕.mp4 (14 MB)
-     📄 AGI_指数曲线_双语字幕.srt (2.3 KB)
-     📝 AGI_指数曲线_总结.md (3.2 KB)
-
-   快速预览:
-   open ./youtube-clips/20260121_143022/AGI_指数曲线_双语硬字幕.mp4
+   <chapter_title>/
+   ├── <chapter_title>_clip.mp4              # Original clip (no subtitles)
+   ├── <chapter_title>_with_subtitles.mp4   # With burned subtitles
+   ├── <chapter_title>_bilingual.srt        # Bilingual subtitle file
+   └── <chapter_title>_summary.md           # Summary
    ```
 
-4. 询问是否继续剪辑其他章节
-   - 如果是，返回阶段 4（用户选择）
-   - 如果否，结束 Skill
+3. Display to user (in Korean for Korean-speaking users):
+   - Output directory path
+   - File list (with file sizes)
+   - Quick preview command
+
+   ```
+   ✨ 처리 완료!
+
+   📁 출력 디렉토리: ./youtube-clips/20260121_143022/
+
+   파일 목록:
+     🎬 AGI_지수곡선_이중자막.mp4 (14 MB)
+     📄 AGI_지수곡선_이중자막.srt (2.3 KB)
+     📝 AGI_지수곡선_요약.md (3.2 KB)
+
+   빠른 미리보기:
+   open ./youtube-clips/20260121_143022/AGI_지수곡선_이중자막.mp4
+   ```
+
+4. Ask if user wants to continue clipping other chapters
+   - If yes, return to Stage 4 (User Selection)
+   - If no, end Skill
 
 ---
 
-## 关键技术点
+## Key Technical Points
 
-### 1. FFmpeg 路径空格问题
-**问题**: FFmpeg subtitles 滤镜无法正确解析包含空格的路径
+### 1. FFmpeg Path Space Issues
+**Problem**: FFmpeg subtitles filter cannot correctly parse paths with spaces
 
-**解决方案**: burn_subtitles.py 使用临时目录
-- 创建无空格临时目录
-- 复制文件到临时目录
-- 执行 FFmpeg
-- 移动输出文件回目标位置
+**Solution**: burn_subtitles.py uses temporary directory
+- Create temporary directory without spaces
+- Copy files to temporary directory
+- Execute FFmpeg
+- Move output file back to target location
 
-### 2. 批量翻译优化
-**问题**: 逐条翻译会产生大量 API 调用
+### 2. Batch Translation Optimization
+**Problem**: Individual translation generates massive API calls
 
-**解决方案**: 每批 20 条字幕一起翻译
-- 节省 95% API 调用
-- 提高翻译速度
-- 保持翻译一致性
+**Solution**: Translate 20 subtitle entries together at once
+- Saves 95% API calls
+- Improves translation speed
+- Maintains translation consistency
 
-### 3. 章节分析精细度
-**目标**: 生成 2-5 分钟粒度的章节，避免半小时粗粒度
+### 3. Chapter Analysis Precision
+**Goal**: Generate 2-5 minute chapters, avoid coarse 30-minute chunks
 
-**方法**:
-- 理解字幕语义，识别主题转换
-- 寻找自然的话题切换点
-- 确保每个章节有完整的论述
-- 避免机械按时间切分
+**Method**:
+- Understand subtitle semantics, identify topic transitions
+- Find natural topic switching points
+- Ensure each chapter contains complete discussion
+- Avoid mechanical time-based splitting
 
 ### 4. FFmpeg vs ffmpeg-full
-**区别**:
-- 标准 FFmpeg: 无 libass 支持，无法烧录字幕
-- ffmpeg-full: 包含 libass，支持字幕烧录
+**Differences**:
+- Standard FFmpeg: No libass support, cannot burn subtitles
+- ffmpeg-full: Includes libass, supports subtitle burning
 
-**路径**:
-- 标准: `/opt/homebrew/bin/ffmpeg`
+**Paths**:
+- Standard: `/opt/homebrew/bin/ffmpeg`
 - ffmpeg-full: `/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg` (Apple Silicon)
 
 ---
 
-## 错误处理
+## Error Handling
 
-### 环境问题
-- 缺少工具 → 提示安装命令
-- FFmpeg 无 libass → 引导安装 ffmpeg-full
-- Python 依赖缺失 → 提示 pip install
+### Environment Issues
+- Missing tools → Suggest installation commands
+- FFmpeg without libass → Guide to install ffmpeg-full
+- Missing Python dependencies → Suggest pip install
 
-### 下载问题
-- 无效 URL → 提示检查 URL 格式
-- 字幕缺失 → 尝试自动字幕
-- 网络错误 → 提示重试
+### Download Issues
+- Invalid URL → Suggest checking URL format
+- Missing subtitles → Try auto-generated subtitles
+- Network errors → Suggest retry
 
-### 处理问题
-- FFmpeg 执行失败 → 显示详细错误信息
-- 翻译失败 → 重试机制（最多 3 次）
-- 磁盘空间不足 → 提示清理空间
-
----
-
-## 输出文件命名规范
-
-- 视频片段: `<章节标题>_clip.mp4`
-- 字幕文件: `<章节标题>_bilingual.srt`
-- 烧录版本: `<章节标题>_with_subtitles.mp4`
-- 总结文案: `<章节标题>_summary.md`
-
-**文件名处理**:
-- 移除特殊字符（`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`）
-- 空格替换为下划线
-- 限制长度（最多 100 字符）
+### Processing Issues
+- FFmpeg execution fails → Display detailed error information
+- Translation fails → Retry mechanism (up to 3 times)
+- Disk space insufficient → Suggest clearing space
 
 ---
 
-## 用户体验要点
+## Output File Naming Convention
 
-1. **进度可见**: 每个步骤都展示进度和状态
-2. **错误友好**: 清晰的错误信息和解决方案
-3. **可控性**: 用户选择要剪辑的章节和处理选项
-4. **高质量**: 章节分析有意义，翻译准确流畅
-5. **完整性**: 提供原始和处理后的多个版本
+- Video clip: `<chapter_title>_clip.mp4`
+- Subtitle file: `<chapter_title>_bilingual.srt`
+- Burned version: `<chapter_title>_with_subtitles.mp4`
+- Summary: `<chapter_title>_summary.md`
+
+**File name processing**:
+- Remove special characters (`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`)
+- Replace spaces with underscores
+- Limit length (max 100 characters)
 
 ---
 
-## 开始执行
+## User Experience Key Points
 
-当用户触发这个 Skill 时：
-1. 立即开始阶段 1（环境检测）
-2. 按照 6 个阶段顺序执行
-3. 每个阶段完成后自动进入下一阶段
-4. 遇到问题时提供清晰的解决方案
-5. 最后展示完整的输出结果
+1. **Progress visibility**: Show progress and status for each step
+2. **Friendly error handling**: Clear error messages and solutions
+3. **User control**: User selects chapters to clip and processing options
+4. **High quality**: Meaningful chapter analysis, accurate and fluent translation
+5. **Completeness**: Provide both original and processed versions
 
-记住：这个 Skill 的核心价值在于 **AI 精细章节分析** 和 **无缝的技术处理**，让用户能快速从长视频中提取高质量的短视频片段。
+---
+
+## Execution Start
+
+When user triggers this Skill:
+1. Immediately start Stage 1 (Environment Detection)
+2. Execute the 6 stages in sequence
+3. Automatically proceed to next stage after each stage completion
+4. Provide clear solutions when problems occur
+5. Display complete output results at the end
+
+Remember: This Skill's core value is **AI-powered semantic chapter analysis** and **seamless technical processing**, enabling users to quickly extract high-quality short video segments from long videos. For Korean-speaking users, all user-facing messages and interactions should be in Korean, while maintaining English for technical content and international standards.

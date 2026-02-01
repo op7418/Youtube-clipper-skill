@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-生成总结文案
-基于章节信息生成适合社交媒体的文案
+Generate summary content
+Generate social media-friendly content based on chapter information
 """
 
 import sys
