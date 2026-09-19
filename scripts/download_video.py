@@ -20,7 +20,8 @@ from utils import (
     sanitize_filename,
     format_file_size,
     get_video_duration_display,
-    ensure_directory
+    ensure_directory,
+    get_ytdlp_extra_opts
 )
 
 
@@ -63,6 +64,9 @@ def download_video(url: str, output_dir: str = None) -> dict:
 
     # 配置 yt-dlp 选项
     ydl_opts = {
+        # Merge proxy / cookies / JS-runtime options from .env or the environment
+        **get_ytdlp_extra_opts(),
+
         # 视频格式：最高 1080p，优先 mp4
         'format': 'bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best',
 

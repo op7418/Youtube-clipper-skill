@@ -19,6 +19,9 @@ def parse_vtt_time(time_str):
         minutes = int(parts[0])
         seconds = float(parts[1])
         return minutes * 60 + seconds
+    elif len(parts) == 1 and parts[0].strip():
+        # Bare number: treat as seconds
+        return float(parts[0])
     return 0
 
 def format_srt_time(seconds):

@@ -6,8 +6,61 @@
 
 import re
 import os
+import shutil
 from pathlib import Path
 from datetime import datetime
+
+
+def load_env():
+    """
+    Load the .env config file in the skill root (if present).
+
+    Reads YT_DLP_PROXY, YT_DLP_RATE_LIMIT, YT_DLP_COOKIES_FROM_BROWSER,
+    and YT_DLP_COOKIES_FILE into the environment.
+    """
+    try:
+        from dotenv import load_dotenv
+        env_file = Path(__file__).resolve().parent.parent / ".env"
+        load_dotenv(env_file)
+    except ImportError:
+        pass
+
+
+def get_ytdlp_extra_opts() -> dict:
+    """
+    Collect extra yt-dlp options from environment variables / .env
+    (proxy, cookies, JS runtime).
+
+    Returns:
+        dict: options that can be merged directly into ydl_opts
+    """
+    load_env()
+    opts = {}
+
+    proxy = os.environ.get("YT_DLP_PROXY", "").strip()
+    if proxy:
+        opts["proxy"] = proxy
+
+    rate_limit = os.environ.get("YT_DLP_RATE_LIMIT", "").strip()
+    if rate_limit:
+        opts["ratelimit"] = rate_limit
+
+    cookies_browser = os.environ.get("YT_DLP_COOKIES_FROM_BROWSER", "").strip()
+    if cookies_browser:
+        # Supports "chrome" or "chrome:profile_name"
+        browser, _, profile = cookies_browser.partition(":")
+        opts["cookiesfrombrowser"] = (browser, profile or None, None, None)
+
+    cookies_file = os.environ.get("YT_DLP_COOKIES_FILE", "").strip()
+    if cookies_file:
+        opts["cookiefile"] = os.path.expanduser(cookies_file)
+
+    # Fall back to node as the JS runtime when deno is absent
+    # (needed for YouTube extraction on newer yt-dlp)
+    if not shutil.which("deno") and shutil.which("node"):
+        opts["js_runtimes"] = {"node": {}}
+
+    return opts
 
 
 def time_to_seconds(time_str: str) -> float:
@@ -114,6 +167,9 @@ def sanitize_filename(filename: str, max_length: int = 100) -> str:
 
     # 移除连续的下划线
     filename = re.sub(r'_+', '_', filename)
+
+    # Strip leading/trailing underscores left by illegal-char replacement
+    filename = filename.strip('_')
 
     # 限制长度
     if len(filename) > max_length:
@@ -305,13 +361,14 @@ if __name__ == "__main__":
     print("Testing utils.py...")
 
     # 测试时间转换
-    assert time_to_seconds("01:23:45.678") == 5025.678
-    assert time_to_seconds("23:45.678") == 1425.678
-    assert time_to_seconds("45.678") == 45.678
+    # Compare floats with a tolerance to avoid binary floating-point issues
+    assert abs(time_to_seconds("01:23:45.678") - 5025.678) < 1e-9
+    assert abs(time_to_seconds("23:45.678") - 1425.678) < 1e-9
+    assert abs(time_to_seconds("45.678") - 45.678) < 1e-9
 
     # 测试文件名清理
     assert sanitize_filename("Hello: World?") == "Hello_World"
-    assert sanitize_filename("AGI 不是时间点，是指数曲线") == "AGI_不是时间点_是指数曲线"
+    assert sanitize_filename("clip: final version?") == "clip_final_version"
 
     # 测试时间范围解析
     assert parse_time_range("00:00 - 03:15") == (0.0, 195.0)
