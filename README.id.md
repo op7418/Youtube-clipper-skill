@@ -150,13 +150,13 @@ MAX_VIDEO_HEIGHT=1080
 TRANSLATION_BATCH_SIZE=20
 
 # Bahasa target untuk terjemahan
-TARGET_LANGUAGE=Indonesia
+TARGET_LANGUAGE=Bahasa Indonesia
 
 # Durasi target bab dalam detik (180-300 disarankan)
 TARGET_CHAPTER_DURATION=180
 ```
 
-`TARGET_LANGUAGE=Indonesia` (contoh bahasa Indonesia). `中文` dan `English` juga valid.
+`TARGET_LANGUAGE=Bahasa Indonesia` (contoh bahasa Indonesia). `中文` dan `English` juga valid.
 
 Untuk opsi konfigurasi lengkap, lihat [.env.example](.env.example).
 

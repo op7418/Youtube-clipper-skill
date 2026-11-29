@@ -24,7 +24,7 @@ model: claude-sonnet-4-5-20250514
 
 ## Dukungan Bahasa Indonesia (Indonesian Support)
 
-Jika pengguna menulis dalam bahasa Indonesia, balas dalam bahasa Indonesia dan gunakan bahasa Indonesia untuk semua teks progres, status, dan error yang ditampilkan kepada pengguna. Target terjemahan subtitle default mengikuti bahasa pengguna; ketika pengguna menulis Indonesia, terjemahkan ke Indonesia (bilingual = English + Indonesian). Salinan ringkasan (generate_summary) harus diproduksi dalam bahasa Indonesia untuk pengguna Indonesia, sambil mempertahankan struktur output yang sama. (若用户使用印尼语，则用印尼语回复，所有进度/状态/错误文本均使用印尼语；字幕翻译目标跟随用户语言，印尼语用户翻译为印尼语（双语 = English + Indonesian）；generate_summary 为印尼语用户输出印尼语摘要，结构不变。)
+Jika pengguna menulis dalam bahasa Indonesia, balas dalam bahasa Indonesia dan gunakan bahasa Indonesia untuk semua teks progres, status, dan error yang ditampilkan kepada pengguna. Target terjemahan subtitle default mengikuti bahasa pengguna; ketika pengguna menulis dalam bahasa Indonesia, terjemahkan ke bahasa Indonesia (bilingual = English + Indonesian). Salinan ringkasan (generate_summary) harus diproduksi dalam bahasa Indonesia untuk pengguna Indonesia, sambil mempertahankan struktur output yang sama. (若用户使用印尼语，则用印尼语回复，所有进度/状态/错误文本均使用印尼语；字幕翻译目标跟随用户语言，印尼语用户翻译为印尼语（双语 = English + Indonesian）；generate_summary 为印尼语用户输出印尼语摘要，结构不变。)
 
 ### 阶段 1: 环境检测
 
