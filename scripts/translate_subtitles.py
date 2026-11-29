@@ -15,7 +15,7 @@ from utils import seconds_to_time
 def translate_subtitles_batch(
     subtitles: List[Dict],
     batch_size: int = 20,
-    target_lang: str = "Bahasa Indonesia"
+    target_lang: str = "中文"
 ) -> List[Dict]:
     """
     批量翻译字幕
@@ -185,12 +185,12 @@ def main():
         print("  subtitle_file - Jalur berkas subtitle (format SRT)")
         print("  output_file   - Jalur berkas keluaran (opsional, default <nama_file_asli>_bilingual.srt)")
         print("  batch_size    - Jumlah subtitle per batch (opsional, default 20)")
-        print("  target_lang   - Bahasa target (opsional, default Bahasa Indonesia)")
+        print("  target_lang   - Bahasa target (opsional, default 中文)")
         print("\nContoh:")
         print("  python translate_subtitles.py subtitle.srt")
         print("  python translate_subtitles.py subtitle.srt bilingual.srt")
         print("  python translate_subtitles.py subtitle.srt bilingual.srt 30")
-        print("  python translate_subtitles.py subtitle.srt bilingual.srt 30 Bahasa Inggris")
+        print("  python translate_subtitles.py subtitle.srt bilingual.srt 30 Bahasa Indonesia")
         print("\nCatatan:")
         print("  Ketika dijalankan di dalam Claude Code Skill, Claude akan menangani terjemahan secara otomatis")
         print("  Saat dijalankan sendiri, akan mengeluarkan data yang akan diterjemahkan untuk diproses manual")
@@ -199,7 +199,7 @@ def main():
     subtitle_file = sys.argv[1]
     output_file = sys.argv[2] if len(sys.argv) > 2 else None
     batch_size = int(sys.argv[3]) if len(sys.argv) > 3 else 20
-    target_lang = sys.argv[4] if len(sys.argv) > 4 else "Bahasa Indonesia"
+    target_lang = sys.argv[4] if len(sys.argv) > 4 else "中文"
 
     try:
         # 加载字幕
