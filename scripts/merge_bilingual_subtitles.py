@@ -31,16 +31,16 @@ def parse_srt_file(file_path):
 
 def merge_bilingual_subtitles(english_file, chinese_file, output_file):
     """合并英文和中文字幕"""
-    print(f"📝 合并双语字幕...")
-    print(f"   英文字幕: {english_file}")
-    print(f"   中文字幕: {chinese_file}")
+    print(f"📝 Menggabungkan subtitle bilingval...")
+    print(f"   Subtitle Inggris: {english_file}")
+    print(f"   Subtitle Tionghoa: {chinese_file}")
 
     # 解析两个字幕文件
     english_subs = parse_srt_file(english_file)
     chinese_subs = parse_srt_file(chinese_file)
 
     if len(english_subs) != len(chinese_subs):
-        print(f"⚠️  警告: 英文字幕 ({len(english_subs)} 条) 和中文字幕 ({len(chinese_subs)} 条) 数量不匹配")
+        print(f"⚠️  Peringatan: Jumlah subtitle Inggris ({len(english_subs)} baris) dan subtitle Tionghoa ({len(chinese_subs)} baris) tidak cocok")
 
     # 合并字幕
     bilingual_subs = []
@@ -59,13 +59,13 @@ def merge_bilingual_subtitles(english_file, chinese_file, output_file):
             f.write(f"{sub['text']}\n")
             f.write("\n")
 
-    print(f"✅ 双语字幕生成完成")
-    print(f"   输出文件: {output_file}")
-    print(f"   字幕条数: {len(bilingual_subs)}")
+    print(f"✅ Pembuatan subtitle bilingval selesai")
+    print(f"   Berkas keluaran: {output_file}")
+    print(f"   Jumlah subtitle: {len(bilingual_subs)}")
 
 if __name__ == '__main__':
     if len(sys.argv) != 4:
-        print("用法: python merge_bilingual_subtitles.py <english_srt> <chinese_srt> <output_srt>")
+        print("Penggunaan: python merge_bilingual_subtitles.py <english_srt> <chinese_srt> <output_srt>")
         sys.exit(1)
 
     english_file = sys.argv[1]

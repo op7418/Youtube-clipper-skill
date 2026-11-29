@@ -36,10 +36,10 @@ def extract_subtitle_clip(vtt_file, start_time, end_time, output_file):
     start_seconds = parse_vtt_time(start_time)
     end_seconds = parse_vtt_time(end_time)
 
-    print(f"📝 提取字幕片段...")
-    print(f"   输入: {vtt_file}")
-    print(f"   时间范围: {start_time} - {end_time}")
-    print(f"   时间范围（秒）: {start_seconds:.1f}s - {end_seconds:.1f}s")
+    print(f"📝 Mengekstrak klip subtitle...")
+    print(f"   Masukan: {vtt_file}")
+    print(f"   Rentang waktu: {start_time} - {end_time}")
+    print(f"   Rentang waktu (detik): {start_seconds:.1f}s - {end_seconds:.1f}s")
 
     # 读取 VTT 文件
     with open(vtt_file, 'r', encoding='utf-8') as f:
@@ -84,7 +84,7 @@ def extract_subtitle_clip(vtt_file, start_time, end_time, output_file):
 
         i += 1
 
-    print(f"   找到 {len(subtitles)} 条字幕")
+    print(f"   Ditemukan {len(subtitles)} baris subtitle")
 
     # 写入 SRT 格式
     with open(output_file, 'w', encoding='utf-8') as f:
@@ -94,16 +94,16 @@ def extract_subtitle_clip(vtt_file, start_time, end_time, output_file):
             f.write(f"{sub['text']}\n")
             f.write("\n")
 
-    print(f"✅ 字幕提取完成")
-    print(f"   输出文件: {output_file}")
-    print(f"   字幕条数: {len(subtitles)}")
+    print(f"✅ Ekstraksi subtitle selesai")
+    print(f"   Berkas keluaran: {output_file}")
+    print(f"   Jumlah subtitle: {len(subtitles)}")
 
     return subtitles
 
 if __name__ == '__main__':
     if len(sys.argv) != 5:
-        print("用法: python extract_subtitle_clip.py <vtt_file> <start_time> <end_time> <output_file>")
-        print("示例: python extract_subtitle_clip.py input.vtt 00:05:47 00:09:19 output.srt")
+        print("Penggunaan: python extract_subtitle_clip.py <vtt_file> <start_time> <end_time> <output_file>")
+        print("Contoh: python extract_subtitle_clip.py input.vtt 00:05:47 00:09:19 output.srt")
         sys.exit(1)
 
     vtt_file = sys.argv[1]

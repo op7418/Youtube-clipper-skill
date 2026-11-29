@@ -11,8 +11,8 @@ from pathlib import Path
 try:
     import yt_dlp
 except ImportError:
-    print("❌ Error: yt-dlp not installed")
-    print("Please install: pip install yt-dlp")
+    print("❌ Kesalahan: yt-dlp tidak terpasang")
+    print("Pasang: pip install yt-dlp")
     sys.exit(1)
 
 from utils import (
@@ -57,9 +57,9 @@ def download_video(url: str, output_dir: str = None) -> dict:
 
     output_dir = ensure_directory(output_dir)
 
-    print(f"🎬 开始下载视频...")
+    print(f"🎬 Mulai mengunduh video...")
     print(f"   URL: {url}")
-    print(f"   输出目录: {output_dir}")
+    print(f"   Direktori keluaran: {output_dir}")
 
     # 配置 yt-dlp 选项
     ydl_opts = {
@@ -89,19 +89,19 @@ def download_video(url: str, output_dir: str = None) -> dict:
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             # 提取信息
-            print("\n📊 获取视频信息...")
+            print("\n📊 Mengambil informasi video...")
             info = ydl.extract_info(url, download=False)
 
             title = info.get('title', 'Unknown')
             duration = info.get('duration', 0)
             video_id = info.get('id', 'unknown')
 
-            print(f"   标题: {title}")
-            print(f"   时长: {get_video_duration_display(duration)}")
-            print(f"   视频ID: {video_id}")
+            print(f"   Judul: {title}")
+            print(f"   Durasi: {get_video_duration_display(duration)}")
+            print(f"   ID video: {video_id}")
 
             # 下载视频
-            print(f"\n📥 开始下载...")
+            print(f"\n📥 Mulai mengunduh...")
             info = ydl.extract_info(url, download=True)
 
             # 获取下载的文件路径
@@ -130,14 +130,14 @@ def download_video(url: str, output_dir: str = None) -> dict:
             if not video_path.exists():
                 raise Exception("Video file not found after download")
 
-            print(f"\n✅ 视频下载完成: {video_path.name}")
-            print(f"   大小: {format_file_size(file_size)}")
+            print(f"\n✅ Unduhan video selesai: {video_path.name}")
+            print(f"   Ukuran: {format_file_size(file_size)}")
 
             if subtitle_path and subtitle_path.exists():
-                print(f"✅ 字幕下载完成: {subtitle_path.name}")
+                print(f"✅ Unduhan subtitle selesai: {subtitle_path.name}")
             else:
-                print(f"⚠️  未找到英文字幕")
-                print(f"   提示：某些视频可能没有字幕或需要自动生成")
+                print(f"⚠️  Subtitle Bahasa Inggris tidak ditemukan")
+                print(f"   Tips: Beberapa video mungkin tidak memiliki subtitle atau perlu dibuat otomatis")
 
             return {
                 'video_path': str(video_path),
@@ -149,7 +149,7 @@ def download_video(url: str, output_dir: str = None) -> dict:
             }
 
     except Exception as e:
-        print(f"\n❌ 下载失败: {str(e)}")
+        print(f"\n❌ Unduhan gagal: {str(e)}")
         raise
 
 
@@ -175,7 +175,7 @@ def _progress_hook(d):
             downloaded = format_file_size(d['downloaded_bytes'])
             speed = d.get('speed', 0)
             speed_str = format_file_size(speed) + '/s' if speed else 'N/A'
-            print(f"\r   下载中... {downloaded} - {speed_str}", end='', flush=True)
+            print(f"\r   Mengunduh... {downloaded} - {speed_str}", end='', flush=True)
 
     elif d['status'] == 'finished':
         print()  # 换行
@@ -184,8 +184,8 @@ def _progress_hook(d):
 def main():
     """命令行入口"""
     if len(sys.argv) < 2:
-        print("Usage: python download_video.py <youtube_url> [output_dir]")
-        print("\nExample:")
+        print("Penggunaan: python download_video.py <youtube_url> [output_dir]")
+        print("\nContoh:")
         print("  python download_video.py https://youtube.com/watch?v=Ckt1cj0xjRM")
         print("  python download_video.py https://youtube.com/watch?v=Ckt1cj0xjRM ~/Downloads")
         sys.exit(1)
@@ -198,11 +198,11 @@ def main():
 
         # 输出 JSON 结果（供其他脚本使用）
         print("\n" + "="*60)
-        print("下载结果 (JSON):")
+        print("Hasil unduhan (JSON):")
         print(json.dumps(result, indent=2, ensure_ascii=False))
 
     except Exception as e:
-        print(f"\n❌ 错误: {str(e)}")
+        print(f"\n❌ Kesalahan: {str(e)}")
         sys.exit(1)
 
 

@@ -31,53 +31,53 @@ def generate_summary(
     Returns:
         str: 生成的文案
     """
-    print(f"\n📝 生成总结文案...")
-    print(f"   章节: {chapter_info.get('title', 'Unknown')}")
+    print(f"\n📝 Menghasilkan teks ringkasan...")
+    print(f"   Bab: {chapter_info.get('title', 'Tidak diketahui')}")
 
     # 输出章节信息（供 Claude 分析）
     print("\n" + "="*60)
-    print("章节信息（JSON 格式）:")
+    print("Informasi bab (format JSON):")
     print("="*60)
     print(json.dumps(chapter_info, indent=2, ensure_ascii=False))
 
     print("\n" + "="*60)
-    print("文案生成要求:")
+    print("Persyaratan pembuatan teks ringkasan:")
     print("="*60)
     print("""
-请基于上述章节信息生成适合社交媒体的文案。
+Buatlah teks ringkasan yang cocok untuk media sosial berdasarkan informasi bab di atas.
 
-文案要求：
-1. 吸引人的标题（10-20字）
-2. 核心观点（3-5个要点，每个1-2句话）
-3. 适合平台：
-   - 小红书：口语化，有emoji，1000字以内
-   - 抖音：精炼，突出金句，300字以内
-   - 微信公众号：详细，结构清晰，不限字数
+Persyaratan teks ringkasan:
+1. Judul yang menarik (10-20 kata)
+2. Poin inti (3-5 poin, masing-masing 1-2 kalimat)
+3. Cocok untuk platform:
+   - Xiaohongshu (小红书): bahasa sehari-hari, ada emoji, maksimal 1000 kata
+   - Douyin (抖音): padat, sorot kalimat kunci, maksimal 300 kata
+   - WeChat (微信公众号): detail, struktur jelas, tanpa batasan kata
 
-输出格式（Markdown）：
+Format output (Markdown):
 
-# [标题]
+# [Judul]
 
-## 核心观点
+## Poin Inti
 
-1. 观点1
-2. 观点2
-3. 观点3
+1. Poin 1
+2. Poin 2
+3. Poin 3
 
-## 适合平台
+## Platform yang Cocok
 
-### 小红书版本（1000字）
-[文案内容]
+### Versi Xiaohongshu (1000 kata)
+[Isi teks ringkasan]
 
-### 抖音版本（300字）
-[文案内容]
+### Versi Douyin (300 kata)
+[Isi teks ringkasan]
 
-### 微信公众号版本
-[文案内容]
+### Versi WeChat
+[Isi teks ringkasan]
 
-## 标签
+## Tag
 
-#标签1 #标签2 #标签3
+#Tag1 #Tag2 #Tag3
 """)
 
     # 生成基础文案（占位符）
@@ -124,7 +124,7 @@ def generate_summary(
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(summary_template)
 
-        print(f"✅ 文案已保存: {output_path}")
+        print(f"✅ Teks ringkasan telah disimpan: {output_path}")
 
     return summary_template
 
@@ -143,7 +143,7 @@ def load_chapter_info(json_path: str) -> Dict:
     if not json_path.exists():
         raise FileNotFoundError(f"JSON file not found: {json_path}")
 
-    print(f"📂 加载章节信息: {json_path.name}")
+    print(f"📂 Memuat informasi bab: {json_path.name}")
 
     with open(json_path, 'r', encoding='utf-8') as f:
         chapter_info = json.load(f)
@@ -183,28 +183,28 @@ def create_chapter_info(
 def main():
     """命令行入口"""
     if len(sys.argv) < 2:
-        print("Usage: python generate_summary.py <chapter_info_json> [output_file]")
-        print("   or: python generate_summary.py --create <title> <time_range> <summary> <keywords> [output_file]")
+        print("Penggunaan: python generate_summary.py <chapter_info_json> [output_file]")
+        print("   atau: python generate_summary.py --create <title> <time_range> <summary> <keywords> [output_file]")
         print("\nArguments:")
-        print("  chapter_info_json - 章节信息 JSON 文件路径")
-        print("  output_file       - 输出文件路径（可选，默认为 summary.md）")
-        print("\nCreate mode arguments:")
-        print("  --create    - 创建模式")
-        print("  title       - 章节标题")
-        print("  time_range  - 时间范围（如 '00:00 - 03:15'）")
-        print("  summary     - 核心摘要")
-        print("  keywords    - 关键词（逗号分隔）")
-        print("\nExample:")
+        print("  chapter_info_json - Jalur berkas JSON informasi bab")
+        print("  output_file       - Jalur berkas keluaran (opsional, default summary.md)")
+        print("\nArgument mode pembuatan:")
+        print("  --create    - Mode pembuatan")
+        print("  title       - Judul bab")
+        print("  time_range  - Rentang waktu (contoh '00:00 - 03:15')")
+        print("  summary     - Ringkasan inti")
+        print("  keywords    - Kata kunci (dipisah koma)")
+        print("\nContoh:")
         print("  python generate_summary.py chapter.json")
         print("  python generate_summary.py chapter.json summary.md")
-        print("  python generate_summary.py --create 'AGI指数曲线' '00:00-03:15' '核心摘要' 'AGI,指数增长,Claude' summary.md")
+        print("  python generate_summary.py --create 'Kurva Eksponensial AGI' '00:00-03:15' 'Ringkasan inti' 'AGI,pertumbuhan eksponensial,Claude' summary.md")
         sys.exit(1)
 
     try:
         if sys.argv[1] == '--create':
             # 创建模式
             if len(sys.argv) < 6:
-                print("❌ 创建模式需要提供: title, time_range, summary, keywords")
+                print("❌ Mode pembuatan membutuhkan: title, time_range, summary, keywords")
                 sys.exit(1)
 
             title = sys.argv[2]
@@ -226,16 +226,16 @@ def main():
         summary = generate_summary(chapter_info, output_file)
 
         print("\n" + "="*60)
-        print("生成的文案预览:")
+        print("Pratinjau teks ringkasan yang dihasilkan:")
         print("="*60)
         print(summary)
 
-        print("\n⚠️  提示：此脚本需要在 Claude Code Skill 中运行")
-        print("   Claude 会自动生成详细的文案内容")
-        print("   当前仅输出模板")
+        print("\n⚠️  Tips: skrip ini perlu dijalankan dalam Claude Code Skill")
+        print("   Claude akan menghasilkan konten teks ringkasan yang detail secara otomatis")
+        print("   Saat ini hanya mengeluarkan templat")
 
     except Exception as e:
-        print(f"\n❌ 错误: {str(e)}")
+        print(f"\n❌ Kesalahan: {str(e)}")
         import traceback
         traceback.print_exc()
         sys.exit(1)
