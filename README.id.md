@@ -1,37 +1,37 @@
 # YouTube Clipper Skill
 
-> Pemotong video YouTube berbasis AI untuk Claude Code. Unduh video, buat bab semantik, klip segmen, terjemahkan subtitle ke format bilingual, dan bakar subtitle ke dalam video.
+> Pemotong video YouTube berbasis AI untuk Claude Code. Unduh video, buat bab semantik, potong segmen, terjemahkan subtitle ke format bilingual, dan bakar subtitle ke dalam video.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 
 English | [简体中文](README.zh-CN.md) | [Bahasa Indonesia](README.id.md)
 
-[Fitur](#fitur) • [Instalasi](#instalasi) • [Persyaratan](#persyaratan) • [Penggunaan](#penggunaan) • [Konfigurasi](#konfigurasi) • [Contoh](#contoh) • [Fitur Unggul](#fitur-unggul) • [Pemecahan Masalah](#pemecahan-masalah) • [Dokumentasi](#dokumentasi) • [Kontribusi](#kontribusi) • [Lisensi](#lisensi) • [Ucapan Terima Kasih](#ucapan-terima-kasih)
+[Fitur](#fitur) • [Instalasi](#instalasi) • [Persyaratan](#persyaratan) • [Penggunaan](#penggunaan) • [Konfigurasi](#konfigurasi) • [Contoh](#contoh) • [Fitur unggul](#fitur-unggul) • [Pemecahan masalah](#pemecahan-masalah) • [Dokumentasi](#dokumentasi) • [Kontribusi](#kontribusi) • [Lisensi](#lisensi) • [Ucapan terima kasih](#ucapan-terima-kasih)
 
 ---
 
 ## Fitur
 
-- **Analisis Semantik AI** - Hasilkan bab yang detail (2-5 menit setiapnya) dengan memahami konten video, bukan hanya pemotongan waktu mekanis
-- **Pemotongan Tepat** - Gunakan FFmpeg untuk mengekstrak segmen video dengan timing yang akurat hingga frame
-- **Subtitle Bilingual** - Terjemahkan subtitle secara batch ke Inggris/Indonesia dengan pengurangan panggilan API 95%
-- **Pembakaran Subtitle** - Hardcode subtitle bilingual ke dalam video dengan gaya yang dapat disesuaikan
-- **Ringkasan Konten** - Hasilkan otomatis konten media sosial (Xiaohongshu, Douyin, WeChat)
+- **Analisis semantik AI**: bab dibuat per 2-5 menit berdasarkan isi video, bukan pembagian waktu yang seragam
+- **Pemotongan presisi**: FFmpeg memotong segmen dengan waktu yang akurat hingga tingkat frame
+- **Subtitle bilingual**: terjemahan batch ke Inggris/Indonesia memangkas panggilan API hingga 95%
+- **Pembakaran subtitle**: subtitle bilingual disematkan permanen ke dalam video, gayanya bisa diatur
+- **Ringkasan konten**: konten media sosial (Xiaohongshu, Douyin, WeChat) dibuat otomatis
 
 ---
 
 ## Instalasi
 
-### Opsi 1: npx skills (Direkomendasikan)
+### Opsi 1: npx skills (disarankan)
 
 ```bash
 npx skills add https://github.com/op7418/Youtube-clipper-skill
 ```
 
-Perintah ini akan secara otomatis menginstal skill ke `~/.claude/skills/youtube-clipper/`.
+Perintah ini menginstal skill ke `~/.claude/skills/youtube-clipper/`.
 
-### Opsi 2: Instalasi Manual
+### Opsi 2: instalasi manual
 
 ```bash
 git clone https://github.com/op7418/Youtube-clipper-skill.git
@@ -40,33 +40,33 @@ bash install_as_skill.sh
 ```
 
 Skrip instalasi akan:
-- Salin berkas ke `~/.claude/skills/youtube-clipper/`
-- Instal dependensi Python (yt-dlp, pysrt, python-dotenv)
-- Periksa dependensi sistem (Python, yt-dlp, FFmpeg)
-- Buat berkas konfigurasi `.env`
+- menyalin berkas ke `~/.claude/skills/youtube-clipper/`
+- menginstal dependensi Python (yt-dlp, pysrt, python-dotenv)
+- memeriksa dependensi sistem (Python, yt-dlp, FFmpeg)
+- membuat berkas konfigurasi `.env`
 
 ---
 
 ## Persyaratan
 
-### Dependensi Sistem
+### Dependensi sistem
 
 | Dependensi | Versi | Tujuan | Instalasi |
 |------------|-------|--------|-----------|
 | **Python** | 3.8+ | Eksekusi skrip | [python.org](https://www.python.org/downloads/) |
 | **yt-dlp** | Terbaru | Unduhan YouTube | `brew install yt-dlp` (macOS)<br>`sudo apt install yt-dlp` (Ubuntu)<br>`pip install yt-dlp` (pip) |
-| **FFmpeg with libass** | Terbaru | Pemrosesan video & pembakaran subtitle | `brew install ffmpeg-full` (macOS)<br>`sudo apt install ffmpeg libass-dev` (Ubuntu) |
+| **FFmpeg dengan libass** | Terbaru | Pemrosesan video dan pembakaran subtitle | `brew install ffmpeg-full` (macOS)<br>`sudo apt install ffmpeg libass-dev` (Ubuntu) |
 
 ### Paket Python
 
-Ini secara otomatis diinstal oleh skrip instalasi:
-- `yt-dlp` - Pengunduh YouTube
-- `pysrt` - Parser SRT subtitle
-- `python-dotenv` - Pengelolaan variabel lingkungan
+Skrip instalasi menginstal paket-paket ini otomatis:
+- `yt-dlp`: pengunduh YouTube
+- `pysrt`: pengurai subtitle SRT
+- `python-dotenv`: pengelola variabel lingkungan
 
-### Penting: Dukungan FFmpeg libass
+### Penting: dukungan libass di FFmpeg
 
-**Pengguna macOS**: Paket `ffmpeg` standar dari Homebrew TIDAK mencakup dukungan libass (diperlukan untuk pembakaran subtitle). Anda harus menginstal `ffmpeg-full`:
+**Pengguna macOS**: paket `ffmpeg` standar dari Homebrew tidak menyertakan libass, padahal libass dibutuhkan untuk membakar subtitle. Instal `ffmpeg-full`:
 
 ```bash
 # Hapus ffmpeg standar (jika terinstal)
@@ -76,7 +76,7 @@ brew uninstall ffmpeg
 brew install ffmpeg-full
 ```
 
-**Verifikasi dukungan libass**:
+**Cek dukungan libass**:
 ```bash
 ffmpeg -filters 2>&1 | grep subtitles
 # Harus menghasilkan: subtitles    V->V  (...)
@@ -88,7 +88,7 @@ ffmpeg -filters 2>&1 | grep subtitles
 
 ### Di Claude Code
 
-Cukup katakan kepada Claude untuk memotong video YouTube:
+Minta Claude memotong video YouTube:
 
 ```
 Clip this YouTube video: https://youtube.com/watch?v=VIDEO_ID
@@ -106,16 +106,16 @@ atau
 Potong video YouTube ini: https://youtube.com/watch?v=VIDEO_ID
 ```
 
-### Alur Kerja
+### Alur kerja
 
-1. **Pemeriksaan Lingkungan** - Memverifikasi yt-dlp, FFmpeg, dan dependensi Python
-2. **Unduhan Video** - Mengunduh video (hingga 1080p) dan subtitle bahasa Inggris
-3. **Analisis Bab AI** - Claude menganalisis subtitle untuk menghasilkan bab semantik (2-5 menit setiapnya)
-4. **Pilihan Pengguna** - Pilih bab mana yang akan dipotong dan opsi pemrosesan
-5. **Pemrosesan** - Memotong video, menterjemahkan subtitle, membakar subtitle (jika diminta)
-6. **Keluaran** - Berkas terorganisir di `./youtube-clips/<stempel-waktu>/`
+1. **Pemeriksaan lingkungan**: yt-dlp, FFmpeg, dan dependensi Python dicek
+2. **Unduh video**: video (hingga 1080p) dan subtitle bahasa Inggris diunduh
+3. **Analisis bab**: Claude membaca subtitle lalu membagi video menjadi bab 2-5 menit
+4. **Pilihan pengguna**: pilih bab yang akan dipotong dan opsi pemrosesan
+5. **Pemrosesan**: video dipotong, subtitle diterjemahkan, subtitle dibakar kalau diminta
+6. **Keluaran**: berkas tersusun di `./youtube-clips/<stempel waktu>/`
 
-### Berkas Keluaran
+### Berkas keluaran
 
 Untuk setiap bab yang dipotong:
 
@@ -132,9 +132,9 @@ Untuk setiap bab yang dipotong:
 
 ## Konfigurasi
 
-Skill ini menggunakan variabel lingkungan untuk penyesuaian. Edit `~/.claude/skills/youtube-clipper/.env`:
+Skill ini memakai variabel lingkungan untuk penyesuaian. Edit `~/.claude/skills/youtube-clipper/.env`:
 
-### Pengaturan Utama
+### Pengaturan utama
 
 ```bash
 # Jalur FFmpeg (terdeteksi otomatis jika kosong)
@@ -156,15 +156,15 @@ TARGET_LANGUAGE=Bahasa Indonesia
 TARGET_CHAPTER_DURATION=180
 ```
 
-`TARGET_LANGUAGE=Bahasa Indonesia` (contoh bahasa Indonesia). `中文` dan `English` juga valid.
+`TARGET_LANGUAGE=Bahasa Indonesia` dipakai sebagai contoh. `中文` dan `English` juga bisa dipakai.
 
-Untuk opsi konfigurasi lengkap, lihat [.env.example](.env.example).
+Daftar opsi lengkap ada di [.env.example](.env.example).
 
 ---
 
 ## Contoh
 
-### Contoh 1: Ekstrak highlights dari wawancara teknologi
+### Contoh 1: sorotan dari wawancara teknologi
 
 **Masukan**:
 ```
@@ -173,15 +173,15 @@ Clip this video: https://youtube.com/watch?v=Ckt1cj0xjRM
 
 **Keluaran** (bab yang dihasilkan AI):
 ```
-1. [00:00 - 03:15] AGI as an exponential curve, not a point in time
-2. [03:15 - 06:30] China's gap in AI development
-3. [06:30 - 09:45] The impact of chip bans
+1. [00:00 - 03:15] AGI sebagai kurva eksponensial, bukan titik waktu
+2. [03:15 - 06:30] Kesenjangan China dalam pengembangan AI
+3. [06:30 - 09:45] Dampak larangan ekspor chip
 ...
 ```
 
-**Hasil**: Pilih bab → Dapatkan klip video dengan subtitle bilingual + konten media sosial
+**Hasil**: pilih bab, lalu dapatkan klip dengan subtitle bilingual dan konten media sosial.
 
-### Contoh 2: Buat klip pendek dari kursus
+### Contoh 2: klip pendek dari kursus
 
 **Masukan**:
 ```
@@ -193,39 +193,39 @@ Clip this lecture video and create bilingual subtitles: https://youtube.com/watc
 - Bakar subtitle ke dalam video: Ya
 - Hasilkan ringkasan: Ya
 
-**Hasil**: Klip berkualitas tinggi siap dibagikan di platform media sosial
+**Hasil**: klip siap dibagikan di media sosial.
 
 ---
 
-## Fitur Unggul
+## Fitur unggul
 
-### Analisis Bab Semantik AI
+### Analisis bab semantik
 
-Berbeda dengan pemotongan waktu mekanis, skill ini menggunakan AI Claude untuk:
-- Memahami semantik konten
-- Mengidentifikasi transisi topik alami
-- Menghasilkan judul dan ringkasan bab yang bermakna
-- Memastikan cakupan lengkap tanpa celah
+Skill ini memakai Claude untuk membaca isi video:
+- memahami alur pembicaraan
+- menemukan titik pergantian topik
+- menulis judul dan ringkasan tiap bab
+- memastikan tidak ada bagian yang terlewat
 
 **Contoh**:
 ```
 ❌ Pemotongan mekanis: [0:00-30:00], [30:00-60:00]
 ✅ Analisis semantik AI:
-   - [00:00-03:15] AGI definition
-   - [03:15-07:30] China's AI landscape
-   - [07:30-12:00] Chip ban impacts
+   - [00:00-03:15] Definisi AGI
+   - [03:15-07:30] Kondisi AI di China
+   - [07:30-12:00] Dampak larangan chip
 ```
 
-### Optimasi Terjemahan Batch
+### Terjemahan batch
 
-Menerjemahkan 20 subtitle sekaligus bukan satu per satu:
-- Pengurangan panggilan API 95%
-- Terjemahan 10x lebih cepat
-- Konsistensi terjemahan yang lebih baik
+Dua puluh subtitle masuk dalam satu permintaan, bukan satu per satu:
+- panggilan API turun 95%
+- terjemahan 10x lebih cepat
+- istilah teknis diterjemahkan lebih konsisten
 
-### Format Subtitle Bilingual
+### Format subtitle bilingual
 
-Berkas subtitle yang dihasilkan berisi Inggris/Indonesia:
+Berkas subtitle berisi Inggris dan Indonesia:
 
 ```srt
 1
@@ -241,13 +241,13 @@ Baris subtitle bahasa Indonesia lainnya
 
 ---
 
-## Pemecahan Masalah
+## Pemecahan masalah
 
-### Pembakaran subtitle FFmpeg gagal
+### Pembakaran subtitle gagal
 
 **Error**: `Option not found: subtitles` atau `filter not found`
 
-**Solusi**: Instal `ffmpeg-full` (macOS) atau pastikan `libass-dev` terinstal (Ubuntu):
+**Solusi**: instal `ffmpeg-full` (macOS), atau pastikan `libass-dev` terpasang (Ubuntu):
 ```bash
 # macOS
 brew uninstall ffmpeg
@@ -257,71 +257,71 @@ brew install ffmpeg-full
 sudo apt install ffmpeg libass-dev
 ```
 
-### Unduhan video lambat
+### Unduhan lambat
 
-**Solusi**: Atur proxy di `.env`:
+**Solusi**: atur proxy di `.env`:
 ```bash
 YT_DLP_PROXY=http://proxy-server:port
 # atau
 YT_DLP_PROXY=socks5://proxy-server:port
 ```
 
-### Terjemahan subtitle gagal
+### Terjemahan gagal
 
-**Penyebab**: Pembatasan API atau masalah jaringan
+**Penyebab**: kena batas API atau jaringan bermasalah.
 
-**Solusi**: Skill secara otomatis mencoba ulang hingga 3 kali. Jika terus-menerus gagal, periksa:
-- Konektivitas jaringan
-- Status API Claude
-- Kurangi `TRANSLATION_BATCH_SIZE` di `.env`
+**Solusi**: skill mencoba ulang sampai 3 kali. Kalau tetap gagal, periksa:
+- koneksi jaringan
+- status API Claude
+- nilai `TRANSLATION_BATCH_SIZE` di `.env`, coba turunkan
 
-### Karakter khusus dalam nama berkas
+### Nama berkas mengandung karakter khusus
 
-**Masalah**: Nama berkas dengan `:`, `/`, `?`, dll. dapat menyebabkan error
+**Masalah**: nama berkas dengan `:`, `/`, `?`, dan sejenisnya bisa memicu error.
 
-**Solusi**: Skill secara otomatis membersihkan nama berkas dengan:
-- Menghapus karakter khusus: `/ \ : * ? " < > |`
-- Mengganti spasi dengan garis bawah
-- Membatasi panjang hingga 100 karakter
+**Solusi**: skill membersihkan nama berkas otomatis:
+- karakter `/ \ : * ? " < > |` dihapus
+- spasi diganti garis bawah
+- panjang dibatasi 100 karakter
 
 ---
 
 ## Dokumentasi
 
-- **[SKILL.md](SKILL.md)** - Detail alur kerja dan teknis lengkap
-- **[TECHNICAL_NOTES.md](TECHNICAL_NOTES.md)** - Catatan implementasi dan keputusan desain
-- **[FIXES_AND_IMPROVEMENTS.md](FIXES_AND_IMPROVEMENTS.md)** - Catatan perubahan dan perbaikan bug
-- **[references/](references/)** - Panduan FFmpeg, yt-dlp, dan format subtitle
+- **[SKILL.md](SKILL.md)**: alur kerja dan detail teknis
+- **[TECHNICAL_NOTES.md](TECHNICAL_NOTES.md)**: catatan implementasi dan keputusan desain
+- **[FIXES_AND_IMPROVEMENTS.md](FIXES_AND_IMPROVEMENTS.md)**: catatan perubahan dan perbaikan bug
+- **[references/](references/)**: panduan FFmpeg, yt-dlp, dan format subtitle
 
 ---
 
 ## Kontribusi
 
-Kontribusi dipersilakan! Silakan:
-- Laporkan bug melalui [GitHub Issues](https://github.com/op7418/Youtube-clipper-skill/issues)
-- Ajukan permintaan fitur
-- Buka pull request untuk perbaikan
+Kontribusi terbuka untuk siapa saja:
+- laporkan bug lewat [GitHub Issues](https://github.com/op7418/Youtube-clipper-skill/issues)
+- ajukan permintaan fitur
+- buka pull request untuk perbaikan
 
 ---
 
 ## Lisensi
 
-Proyek ini dilisensikan di bawah Lisensi MIT - lihat berkas [LICENSE](LICENSE) untuk detail.
+Proyek ini memakai Lisensi MIT. Lihat berkas [LICENSE](LICENSE).
 
 ---
 
-## Ucapan Terima Kasih
+## Ucapan terima kasih
 
-- **[Claude Code](https://claude.ai/claude-code)** - Alat CLI berbasis AI
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - Mesin unduhan YouTube
-- **[FFmpeg](https://ffmpeg.org/)** - Penggerak pemrosesan video
+- **[Claude Code](https://claude.ai/claude-code)**: alat CLI berbasis AI
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)**: pengunduh YouTube
+- **[FFmpeg](https://ffmpeg.org/)**: alat pemrosesan video
 
 ---
 
 <div align="center">
 
-**Made with ❤️ by [op7418](https://github.com/op7418)**
+**Dibuat dengan ❤️ oleh [op7418](https://github.com/op7418)**
 
-If this skill helps you, please give it a ⭐️
+Kalau skill ini berguna, beri bintang ⭐️
 
 </div>
