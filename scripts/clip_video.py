@@ -115,7 +115,7 @@ def clip_video(
 
     # 获取文件大小
     output_size = output_path.stat().st_size
-    print(f"✅ Pengklipan selesai")
+    print(f"✅ Pemotongan video selesai")
     print(f"   Berkas keluaran: {output_path}")
     print(f"   Ukuran berkas: {format_file_size(output_size)}")
 

@@ -170,7 +170,7 @@ def burn_subtitles(
 
         ffmpeg_path = ffmpeg_info['path']
 
-    print(f"\n🎬 Mencetak subtitle ke dalam video...")
+    print(f"\n🎬 Membakar subtitle ke dalam video...")
     print(f"   Video: {video_path.name}")
     print(f"   Subtitle: {subtitle_path.name}")
     print(f"   Keluaran: {output_path.name}")
@@ -229,7 +229,7 @@ def burn_subtitles(
 
         # 获取文件大小
         output_size = output_path.stat().st_size
-        print(f"✅ Pencetakan subtitle selesai")
+        print(f"✅ Pembakaran subtitle selesai")
         print(f"   Berkas keluaran: {output_path}")
         print(f"   Ukuran berkas: {format_file_size(output_size)}")
 
