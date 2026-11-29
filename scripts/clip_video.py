@@ -72,12 +72,12 @@ def clip_video(
         if not ffmpeg_path:
             raise RuntimeError("FFmpeg not found. Please install FFmpeg.")
 
-    print(f"\n✂️  剪辑视频片段...")
-    print(f"   输入: {video_path.name}")
-    print(f"   起始时间: {seconds_to_time(start_seconds)} ({start_seconds}s)")
-    print(f"   结束时间: {seconds_to_time(end_seconds)} ({end_seconds}s)")
-    print(f"   片段时长: {get_video_duration_display(duration)}")
-    print(f"   输出: {output_path.name}")
+    print(f"\n✂️  Mengklip video...")
+    print(f"   Masukan: {video_path.name}")
+    print(f"   Waktu mulai: {seconds_to_time(start_seconds)} ({start_seconds}s)")
+    print(f"   Waktu selesai: {seconds_to_time(end_seconds)} ({end_seconds}s)")
+    print(f"   Durasi klip: {get_video_duration_display(duration)}")
+    print(f"   Keluaran: {output_path.name}")
 
     # 创建输出目录
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +95,7 @@ def clip_video(
         str(output_path)
     ]
 
-    print(f"   执行 FFmpeg...")
+    print(f"   Menjalankan FFmpeg...")
 
     # 执行 FFmpeg
     result = subprocess.run(
@@ -105,7 +105,7 @@ def clip_video(
     )
 
     if result.returncode != 0:
-        print(f"\n❌ FFmpeg 执行失败:")
+        print(f"\n❌ Gagal menjalankan FFmpeg:")
         print(result.stderr)
         raise RuntimeError(f"FFmpeg failed with return code {result.returncode}")
 
@@ -115,9 +115,9 @@ def clip_video(
 
     # 获取文件大小
     output_size = output_path.stat().st_size
-    print(f"✅ 剪辑完成")
-    print(f"   输出文件: {output_path}")
-    print(f"   文件大小: {format_file_size(output_size)}")
+    print(f"✅ Pemotongan video selesai")
+    print(f"   Berkas keluaran: {output_path}")
+    print(f"   Ukuran berkas: {format_file_size(output_size)}")
 
     return str(output_path)
 
@@ -198,18 +198,18 @@ def save_subtitles_as_srt(subtitles: list, output_path: str):
             # 空行分隔
             f.write("\n")
 
-    print(f"✅ 字幕已保存: {output_path}")
+    print(f"✅ Subtitle disimpan: {output_path}")
 
 
 def main():
     """命令行入口"""
     if len(sys.argv) < 5:
-        print("Usage: python clip_video.py <video> <start_time> <end_time> <output>")
+        print("Penggunaan: python clip_video.py <video> <start_time> <end_time> <output>")
         print("\nArguments:")
-        print("  video      - 输入视频文件路径")
-        print("  start_time - 起始时间（秒数或时间字符串，如 00:01:30）")
-        print("  end_time   - 结束时间（秒数或时间字符串）")
-        print("  output     - 输出视频文件路径")
+        print("  video      - Jalur berkas video masukan")
+        print("  start_time - Waktu mulai (detik atau string waktu, mis. 00:01:30)")
+        print("  end_time   - Waktu selesai (detik atau string waktu)")
+        print("  output     - Jalur berkas video keluaran")
         print("\nExample:")
         print("  python clip_video.py input.mp4 0 195 output.mp4")
         print("  python clip_video.py input.mp4 00:00:00 00:03:15 output.mp4")
@@ -223,10 +223,10 @@ def main():
 
     try:
         result_path = clip_video(video_path, start_time, end_time, output_path)
-        print(f"\n✨ 完成！输出文件: {result_path}")
+        print(f"\n✨ Selesai! Berkas keluaran: {result_path}")
 
     except Exception as e:
-        print(f"\n❌ 错误: {str(e)}")
+        print(f"\n❌ Kesalahan: {str(e)}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

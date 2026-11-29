@@ -31,10 +31,10 @@ def translate_subtitles_batch(
     Returns:
         List[Dict]: 翻译后的字幕列表，每项包含 {start, end, text, translation}
     """
-    print(f"\n🌐 开始翻译字幕...")
-    print(f"   总条数: {len(subtitles)}")
-    print(f"   批量大小: {batch_size}")
-    print(f"   目标语言: {target_lang}")
+    print(f"\n🌐 Mulai menerjemahkan subtitle...")
+    print(f"   Jumlah total: {len(subtitles)}")
+    print(f"   Ukuran batch: {batch_size}")
+    print(f"   Bahasa target: {target_lang}")
 
     # 准备批量翻译数据
     batches = []
@@ -42,34 +42,34 @@ def translate_subtitles_batch(
         batch = subtitles[i:i + batch_size]
         batches.append(batch)
 
-    print(f"   分为 {len(batches)} 批")
+    print(f"   Dibagi menjadi {len(batches)} batch")
 
     # 输出待翻译文本（供 Claude 处理）
     print("\n" + "="*60)
-    print("待翻译字幕（JSON 格式）:")
+    print("Subtitle yang akan diterjemahkan (format JSON):")
     print("="*60)
     print(json.dumps(subtitles, indent=2, ensure_ascii=False))
 
     print("\n" + "="*60)
-    print("翻译要求:")
+    print("Persyaratan terjemahan:")
     print("="*60)
     print(f"""
-请将上述字幕翻译为{target_lang}。
+Terjemahkan subtitle di atas ke dalam {target_lang}.
 
-翻译要求：
-1. 保持技术术语的准确性
-2. 口语化表达（适合短视频）
-3. 简洁流畅（避免冗长）
-4. 保持原意，不要添加或删减内容
+Persyaratan terjemahan:
+1. Jaga keakuratan istilah teknis
+2. Ekspresi dalam bahasa sehari-hari (cocok untuk video pendek)
+3. Ringkas dan lancar (hindari yang bertele-tele)
+4. Pertahankan makna asli, jangan menambah atau mengurangi konten
 
-输出格式（JSON）：
+Format output (JSON):
 [
-  {{"start": 0.0, "end": 3.5, "text": "原文", "translation": "译文"}},
-  {{"start": 3.5, "end": 7.2, "text": "原文", "translation": "译文"}},
+  {{"start": 0.0, "end": 3.5, "text": "Asli", "translation": "Terjemahan"}},
+  {{"start": 3.5, "end": 7.2, "text": "Asli", "translation": "Terjemahan"}},
   ...
 ]
 
-请分批翻译，每批 {batch_size} 条。
+Terjemahkan per batch, masing-masing {batch_size} baris.
 """)
 
     # 注意：实际翻译由 Claude 在 Skill 执行时完成
@@ -81,7 +81,7 @@ def translate_subtitles_batch(
             'start': sub['start'],
             'end': sub['end'],
             'text': sub['text'],
-            'translation': '[待翻译]'  # Claude 会在运行时替换
+            'translation': '[Belum diterjemahkan]'  # Claude 会在运行时替换
         })
 
     return translated_subtitles
@@ -106,9 +106,9 @@ def create_bilingual_subtitles(
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n📝 生成双语字幕文件...")
-    print(f"   输出: {output_path}")
-    print(f"   顺序: {'英文在上，中文在下' if english_first else '中文在上，英文在下'}")
+    print(f"\n📝 Membuat berkas subtitle bilingval...")
+    print(f"   Keluaran: {output_path}")
+    print(f"   Urutan: {'Bahasa Inggris di atas, Bahasa Indonesia di bawah' if english_first else 'Bahasa Indonesia di atas, Bahasa Inggris di bawah'}")
 
     with open(output_path, 'w', encoding='utf-8') as f:
         for i, sub in enumerate(subtitles, 1):
@@ -122,7 +122,7 @@ def create_bilingual_subtitles(
 
             # 双语文本
             english = sub['text']
-            chinese = sub.get('translation', '[未翻译]')
+            chinese = sub.get('translation', '[Belum diterjemahkan]')
 
             if english_first:
                 f.write(f"{english}\n{chinese}\n")
@@ -132,7 +132,7 @@ def create_bilingual_subtitles(
             # 空行分隔
             f.write("\n")
 
-    print(f"✅ 双语字幕已保存: {output_path}")
+    print(f"✅ Subtitle bilingval telah disimpan: {output_path}")
     return str(output_path)
 
 
@@ -149,15 +149,15 @@ def load_subtitles_from_srt(srt_path: str) -> List[Dict]:
     try:
         import pysrt
     except ImportError:
-        print("❌ Error: pysrt not installed")
-        print("Please install: pip install pysrt")
+        print("❌ Kesalahan: pysrt tidak terpasang")
+        print("Pasang: pip install pysrt")
         sys.exit(1)
 
     srt_path = Path(srt_path)
     if not srt_path.exists():
         raise FileNotFoundError(f"SRT file not found: {srt_path}")
 
-    print(f"📂 加载 SRT 字幕: {srt_path.name}")
+    print(f"📂 Memuat subtitle SRT: {srt_path.name}")
 
     subs = pysrt.open(srt_path)
     subtitles = []
@@ -173,41 +173,44 @@ def load_subtitles_from_srt(srt_path: str) -> List[Dict]:
             'text': sub.text.replace('\n', ' ')  # 合并多行
         })
 
-    print(f"   找到 {len(subtitles)} 条字幕")
+    print(f"   Ditemukan {len(subtitles)} baris subtitle")
     return subtitles
 
 
 def main():
     """命令行入口"""
     if len(sys.argv) < 2:
-        print("Usage: python translate_subtitles.py <subtitle_file> [output_file] [batch_size]")
-        print("\nArguments:")
-        print("  subtitle_file - 字幕文件路径（SRT 格式）")
-        print("  output_file   - 输出文件路径（可选，默认为 <原文件名>_bilingual.srt）")
-        print("  batch_size    - 每批翻译数量（可选，默认 20）")
-        print("\nExample:")
+        print("Penggunaan: python translate_subtitles.py <subtitle_file> [output_file] [batch_size] [target_lang]")
+        print("\nArgumen:")
+        print("  subtitle_file - Jalur berkas subtitle (format SRT)")
+        print("  output_file   - Jalur berkas keluaran (opsional, default <nama_file_asli>_bilingual.srt)")
+        print("  batch_size    - Jumlah subtitle per batch (opsional, default 20)")
+        print("  target_lang   - Bahasa target (opsional, default 中文)")
+        print("\nContoh:")
         print("  python translate_subtitles.py subtitle.srt")
         print("  python translate_subtitles.py subtitle.srt bilingual.srt")
         print("  python translate_subtitles.py subtitle.srt bilingual.srt 30")
-        print("\nNote:")
-        print("  此脚本在 Claude Code Skill 中运行时，Claude 会自动处理翻译")
-        print("  独立运行时，会输出待翻译数据供手动处理")
+        print("  python translate_subtitles.py subtitle.srt bilingual.srt 30 Bahasa Indonesia")
+        print("\nCatatan:")
+        print("  Ketika dijalankan di dalam Claude Code Skill, Claude akan menangani terjemahan secara otomatis")
+        print("  Saat dijalankan sendiri, akan mengeluarkan data yang akan diterjemahkan untuk diproses manual")
         sys.exit(1)
 
     subtitle_file = sys.argv[1]
     output_file = sys.argv[2] if len(sys.argv) > 2 else None
     batch_size = int(sys.argv[3]) if len(sys.argv) > 3 else 20
+    target_lang = sys.argv[4] if len(sys.argv) > 4 else "中文"
 
     try:
         # 加载字幕
         subtitles = load_subtitles_from_srt(subtitle_file)
 
         if not subtitles:
-            print("❌ 未找到有效字幕")
+            print("❌ Tidak ada subtitle yang valid")
             sys.exit(1)
 
         # 翻译字幕（准备数据）
-        translated = translate_subtitles_batch(subtitles, batch_size)
+        translated = translate_subtitles_batch(subtitles, batch_size, target_lang)
 
         # 设置输出路径
         if output_file is None:
@@ -216,12 +219,12 @@ def main():
 
         # 创建双语字幕
         # 注意：在实际使用中，Claude 会先完成翻译，然后再调用这个函数
-        print("\n⚠️  提示：此脚本需要在 Claude Code Skill 中运行")
-        print("   Claude 会自动处理翻译逻辑")
-        print("   当前仅输出待翻译数据")
+        print("\n⚠️  Tips: skrip ini perlu dijalankan dalam Claude Code Skill")
+        print("   Claude akan menangani logika terjemahan secara otomatis")
+        print("   Saat ini hanya mengeluarkan data yang akan diterjemahkan")
 
     except Exception as e:
-        print(f"\n❌ 错误: {str(e)}")
+        print(f"\n❌ Kesalahan: {str(e)}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

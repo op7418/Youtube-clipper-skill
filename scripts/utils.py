@@ -302,7 +302,7 @@ def ensure_directory(path: Path) -> Path:
 
 if __name__ == "__main__":
     # 测试代码
-    print("Testing utils.py...")
+    print("Menguji utils.py...")
 
     # 测试时间转换
     assert time_to_seconds("01:23:45.678") == 5025.678
@@ -322,4 +322,4 @@ if __name__ == "__main__":
     assert validate_url("https://youtu.be/Ckt1cj0xjRM") == True
     assert validate_url("invalid_url") == False
 
-    print("✅ All tests passed!")
+    print("✅ Semua tes berhasil!")

@@ -39,7 +39,7 @@ def parse_vtt(vtt_path: str) -> List[Dict]:
     if not vtt_path.exists():
         raise FileNotFoundError(f"Subtitle file not found: {vtt_path}")
 
-    print(f"📊 解析字幕文件: {vtt_path.name}")
+    print(f"📊 Mengurai berkas subtitle: {vtt_path.name}")
 
     subtitles = []
 
@@ -105,11 +105,11 @@ def parse_vtt(vtt_path: str) -> List[Dict]:
             # 跳过无法解析的字幕块
             continue
 
-    print(f"   找到 {len(subtitles)} 条字幕")
+    print(f"   Ditemukan {len(subtitles)} baris subtitle")
 
     if subtitles:
         total_duration = subtitles[-1]['end']
-        print(f"   总时长: {get_video_duration_display(total_duration)}")
+        print(f"   Total durasi: {get_video_duration_display(total_duration)}")
 
     return subtitles
 
@@ -134,7 +134,7 @@ def prepare_analysis_data(subtitles: List[Dict], target_chapter_duration: int = 
     if not subtitles:
         raise ValueError("No subtitles to analyze")
 
-    print(f"\n📝 准备分析数据...")
+    print(f"\n📝 Menyiapkan data analisis...")
 
     # 将字幕合并为带时间戳的完整文本
     full_text_lines = []
@@ -148,10 +148,10 @@ def prepare_analysis_data(subtitles: List[Dict], target_chapter_duration: int = 
     total_duration = subtitles[-1]['end']
     estimated_chapters = max(1, int(total_duration / target_chapter_duration))
 
-    print(f"   总时长: {get_video_duration_display(total_duration)}")
-    print(f"   字幕条数: {len(subtitles)}")
-    print(f"   目标章节时长: {target_chapter_duration} 秒 ({target_chapter_duration // 60} 分钟)")
-    print(f"   预估章节数: {estimated_chapters}")
+    print(f"   Total durasi: {get_video_duration_display(total_duration)}")
+    print(f"   Jumlah subtitle: {len(subtitles)}")
+    print(f"   Durasi target bab: {target_chapter_duration} detik ({target_chapter_duration // 60} menit)")
+    print(f"   Perkiraan jumlah bab: {estimated_chapters}")
 
     return {
         'subtitle_text': full_text,
@@ -180,18 +180,18 @@ def save_analysis_data(data: Dict, output_path: str):
     with open(output_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
-    print(f"✅ 分析数据已保存: {output_path}")
+    print(f"✅ Data analisis disimpan: {output_path}")
 
 
 def main():
     """命令行入口"""
     if len(sys.argv) < 2:
-        print("Usage: python analyze_subtitles.py <vtt_file> [target_duration] [output_json]")
+        print("Penggunaan: python analyze_subtitles.py <vtt_file> [target_duration] [output_json]")
         print("\nArguments:")
-        print("  vtt_file         - VTT 字幕文件路径")
-        print("  target_duration  - 目标章节时长（秒），默认 180")
-        print("  output_json      - 输出 JSON 文件路径（可选）")
-        print("\nExample:")
+        print("  vtt_file         - Jalur berkas subtitle VTT")
+        print("  target_duration  - Durasi target bab (detik), default 180")
+        print("  output_json      - Jalur berkas JSON keluaran (opsional)")
+        print("\nContoh:")
         print("  python analyze_subtitles.py video.en.vtt")
         print("  python analyze_subtitles.py video.en.vtt 240")
         print("  python analyze_subtitles.py video.en.vtt 240 analysis.json")
@@ -206,7 +206,7 @@ def main():
         subtitles = parse_vtt(vtt_file)
 
         if not subtitles:
-            print("❌ 未找到有效字幕")
+            print("❌ Tidak ada subtitle yang valid")
             sys.exit(1)
 
         # 准备分析数据
@@ -214,13 +214,13 @@ def main():
 
         # 输出字幕文本（供 Claude 分析）
         print("\n" + "="*60)
-        print("字幕文本（前 50 行预览）:")
+        print("Teks subtitle (pratinjau 50 baris pertama):")
         print("="*60)
         lines = analysis_data['subtitle_text'].split('\n')
         preview_lines = lines[:50]
         print('\n'.join(preview_lines))
         if len(lines) > 50:
-            print(f"\n... （还有 {len(lines) - 50} 行）")
+            print(f"\n... ({len(lines) - 50} baris lainnya)")
 
         # 保存到文件（如果指定）
         if output_json:
@@ -228,7 +228,7 @@ def main():
 
         # 输出摘要信息
         print("\n" + "="*60)
-        print("分析摘要:")
+        print("Ringkasan analisis:")
         print("="*60)
         print(json.dumps({
             'total_duration': analysis_data['total_duration'],
@@ -238,10 +238,10 @@ def main():
             'estimated_chapters': analysis_data['estimated_chapters']
         }, indent=2, ensure_ascii=False))
 
-        print("\n💡 提示：现在可以使用 Claude AI 分析上述字幕文本，生成精细章节")
+        print("\n💡 Tips: Anda dapat menggunakan Claude AI untuk menganalisis teks subtitle di atas, menghasilkan bab yang detail")
 
     except Exception as e:
-        print(f"\n❌ 错误: {str(e)}")
+        print(f"\n❌ Kesalahan: {str(e)}")
         import traceback
         traceback.print_exc()
         sys.exit(1)
