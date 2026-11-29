@@ -81,7 +81,7 @@ Terjemahkan per batch, masing-masing {batch_size} baris.
             'start': sub['start'],
             'end': sub['end'],
             'text': sub['text'],
-            'translation': '[待翻译]'  # Claude 会在运行时替换
+            'translation': '[Belum diterjemahkan]'  # Claude 会在运行时替换
         })
 
     return translated_subtitles
@@ -122,7 +122,7 @@ def create_bilingual_subtitles(
 
             # 双语文本
             english = sub['text']
-            chinese = sub.get('translation', '[未翻译]')
+            chinese = sub.get('translation', '[Belum diterjemahkan]')
 
             if english_first:
                 f.write(f"{english}\n{chinese}\n")
@@ -181,7 +181,7 @@ def main():
     """命令行入口"""
     if len(sys.argv) < 2:
         print("Penggunaan: python translate_subtitles.py <subtitle_file> [output_file] [batch_size] [target_lang]")
-        print("\nArguments:")
+        print("\nArgumen:")
         print("  subtitle_file - Jalur berkas subtitle (format SRT)")
         print("  output_file   - Jalur berkas keluaran (opsional, default <nama_file_asli>_bilingual.srt)")
         print("  batch_size    - Jumlah subtitle per batch (opsional, default 20)")
