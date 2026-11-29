@@ -4,7 +4,7 @@ description: >
   YouTube 视频智能剪辑工具。下载视频和字幕，AI 分析生成精细章节（几分钟级别），
   用户选择片段后自动剪辑、翻译字幕为中英双语、烧录字幕到视频，并生成总结文案。
   使用场景：当用户需要剪辑 YouTube 视频、生成短视频片段、制作双语字幕版本时。
-  关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video
+  关键词：视频剪辑、YouTube、字幕翻译、双语字幕、视频下载、clip video, Bahasa Indonesia, Indonesian, terjemahan subtitle Indonesia
 allowed-tools:
   - Read
   - Write
@@ -21,6 +21,10 @@ model: claude-sonnet-4-5-20250514
 ## 工作流程
 
 你将按照以下 6 个阶段执行 YouTube 视频剪辑任务：
+
+## Dukungan Bahasa Indonesia (Indonesian Support)
+
+Jika pengguna menulis dalam bahasa Indonesia, balas dalam bahasa Indonesia dan gunakan bahasa Indonesia untuk semua teks progres, status, dan error yang ditampilkan kepada pengguna. Target terjemahan subtitle default mengikuti bahasa pengguna; ketika pengguna menulis Indonesia, terjemahkan ke Indonesia (bilingual = English + Indonesian). Salinan ringkasan (generate_summary) harus diproduksi dalam bahasa Indonesia untuk pengguna Indonesia, sambil mempertahankan struktur output yang sama. (若用户使用印尼语，则用印尼语回复，所有进度/状态/错误文本均使用印尼语；字幕翻译目标跟随用户语言，印尼语用户翻译为印尼语（双语 = English + Indonesian）；generate_summary 为印尼语用户输出印尼语摘要，结构不变。)
 
 ### 阶段 1: 环境检测
 
@@ -185,6 +189,7 @@ python3 scripts/clip_video.py <video_path> <start_time> <end_time> <output_path>
 ```bash
 python3 scripts/translate_subtitles.py <subtitle_path>
 ```
+- 目标语言跟随用户语言（中文 / English / Bahasa Indonesia）
 - **批量翻译优化**: 每批 20 条字幕一起翻译（节省 95% API 调用）
 - 翻译策略：
   - 保持技术术语的准确性
