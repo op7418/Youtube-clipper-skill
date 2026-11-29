@@ -231,12 +231,12 @@ Berkas subtitle yang dihasilkan berisi Inggris/Indonesia:
 1
 00:00:00,000 --> 00:00:03,500
 This is the English subtitle
-这是中文字幕
+Ini adalah subtitle bahasa Indonesia
 
 2
 00:00:03,500 --> 00:00:07,000
 Another English line
-另一行中文
+Baris subtitle bahasa Indonesia lainnya
 ```
 
 ---
