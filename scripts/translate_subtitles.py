@@ -15,7 +15,7 @@ from utils import seconds_to_time
 def translate_subtitles_batch(
     subtitles: List[Dict],
     batch_size: int = 20,
-    target_lang: str = "中文"
+    target_lang: str = "Bahasa Indonesia"
 ) -> List[Dict]:
     """
     批量翻译字幕
@@ -180,15 +180,17 @@ def load_subtitles_from_srt(srt_path: str) -> List[Dict]:
 def main():
     """命令行入口"""
     if len(sys.argv) < 2:
-        print("Penggunaan: python translate_subtitles.py <subtitle_file> [output_file] [batch_size]")
+        print("Penggunaan: python translate_subtitles.py <subtitle_file> [output_file] [batch_size] [target_lang]")
         print("\nArguments:")
         print("  subtitle_file - Jalur berkas subtitle (format SRT)")
         print("  output_file   - Jalur berkas keluaran (opsional, default <nama_file_asli>_bilingual.srt)")
         print("  batch_size    - Jumlah subtitle per batch (opsional, default 20)")
+        print("  target_lang   - Bahasa target (opsional, default Bahasa Indonesia)")
         print("\nContoh:")
         print("  python translate_subtitles.py subtitle.srt")
         print("  python translate_subtitles.py subtitle.srt bilingual.srt")
         print("  python translate_subtitles.py subtitle.srt bilingual.srt 30")
+        print("  python translate_subtitles.py subtitle.srt bilingual.srt 30 Bahasa Inggris")
         print("\nCatatan:")
         print("  Ketika dijalankan di dalam Claude Code Skill, Claude akan menangani terjemahan secara otomatis")
         print("  Saat dijalankan sendiri, akan mengeluarkan data yang akan diterjemahkan untuk diproses manual")
@@ -197,6 +199,7 @@ def main():
     subtitle_file = sys.argv[1]
     output_file = sys.argv[2] if len(sys.argv) > 2 else None
     batch_size = int(sys.argv[3]) if len(sys.argv) > 3 else 20
+    target_lang = sys.argv[4] if len(sys.argv) > 4 else "Bahasa Indonesia"
 
     try:
         # 加载字幕
@@ -207,7 +210,7 @@ def main():
             sys.exit(1)
 
         # 翻译字幕（准备数据）
-        translated = translate_subtitles_batch(subtitles, batch_size)
+        translated = translate_subtitles_batch(subtitles, batch_size, target_lang)
 
         # 设置输出路径
         if output_file is None:

@@ -101,7 +101,7 @@ def install_ffmpeg_full_guide():
     显示安装 ffmpeg-full 的指南
     """
     print("\n" + "="*60)
-    print("⚠️  Diperlukan ffmpeg-full untuk mencetak subtitle ke video")
+    print("⚠️  Diperlukan ffmpeg-full untuk membakar subtitle ke video")
     print("="*60)
 
     if platform.system() == 'Darwin':
